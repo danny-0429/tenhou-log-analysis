@@ -1,0 +1,1407 @@
+<title>牌譜檢討台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --paper:#EFEFEA; --surface:#FAFAF8; --sunk:#E6E7E0;
+  --ink:#15171B; --body:#33363C; --muted:#6D7178; --faint:#9AA0A6;
+  --rule:#D5D6CE; --hair:#E2E3DB;
+  --accent:#A8221F; --accent-soft:#F2E0DC;
+  --safe:#1E7A55; --calm:#2E4272; --calm-soft:#E2E6F0;
+  --c1:#1E7A55; --c2:#5C8A33; --c3:#A8892A; --c4:#C4762A; --c5:#C1502A; --c6:#A8221F;
+  --t0:#EAF1EC; --t1:#F2F0E2; --t2:#F7EADD; --t3:#F6E0D8; --t4:#F0D2CE;
+  --shadow:0 1px 2px rgba(21,23,27,.05), 0 8px 24px -12px rgba(21,23,27,.18);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#131519; --surface:#1B1E23; --sunk:#101216;
+  --ink:#EDEDE6; --body:#C3C6CC; --muted:#8B9098; --faint:#666B73;
+  --rule:#2C3037; --hair:#23262C;
+  --accent:#E5675C; --accent-soft:#33201E;
+  --safe:#4FBE8E; --calm:#8AA4E4; --calm-soft:#1D2331;
+  --c1:#4FBE8E; --c2:#9EC85F; --c3:#D9B64A; --c4:#E39A52; --c5:#E5764C; --c6:#E85B52;
+  --t0:#16241D; --t1:#232014; --t2:#2A1E14; --t3:#2E1A16; --t4:#3A1B18;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}}
+:root[data-theme="dark"]{
+  --paper:#131519; --surface:#1B1E23; --sunk:#101216;
+  --ink:#EDEDE6; --body:#C3C6CC; --muted:#8B9098; --faint:#666B73;
+  --rule:#2C3037; --hair:#23262C;
+  --accent:#E5675C; --accent-soft:#33201E;
+  --safe:#4FBE8E; --calm:#8AA4E4; --calm-soft:#1D2331;
+  --c1:#4FBE8E; --c2:#9EC85F; --c3:#D9B64A; --c4:#E39A52; --c5:#E5764C; --c6:#E85B52;
+  --t0:#16241D; --t1:#232014; --t2:#2A1E14; --t3:#2E1A16; --t4:#3A1B18;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{background:var(--paper); color:var(--body);
+  font-family:"Noto Sans TC","Hiragino Sans","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:14px; line-height:1.6; margin:0; -webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif; color:var(--ink); margin:0; text-wrap:balance}
+b,strong{color:var(--ink); font-weight:700}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.eyebrow{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--muted); font-weight:600}
+
+.wrap{max-width:1240px; margin:0 auto; padding:0 22px 64px}
+header.mast{border-bottom:2px solid var(--ink); padding:34px 0 18px; margin-bottom:20px;
+  display:flex; align-items:flex-end; gap:22px; flex-wrap:wrap}
+header.mast h1{font-size:32px; font-weight:900; letter-spacing:.02em}
+header.mast .tagline{color:var(--muted); font-size:13.5px; max-width:44ch; flex:1; min-width:240px}
+
+/* ---------- loader ---------- */
+.loader{border:1px dashed var(--rule); background:var(--surface); padding:26px 24px; margin-bottom:22px}
+.loader.drag{border-color:var(--accent); background:var(--accent-soft)}
+.loader h2{font-size:17px; margin-bottom:6px}
+.loader p{margin:0 0 14px; color:var(--muted); font-size:13px; max-width:64ch}
+.btn{font-family:inherit; font-size:14px; font-weight:500; color:var(--surface);
+  background:var(--ink); border:1px solid var(--ink); padding:8px 16px; cursor:pointer; border-radius:0}
+.btn:hover{background:var(--accent); border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.btn.ghost{background:transparent; color:var(--ink)}
+.btn.ghost:hover{background:var(--sunk); color:var(--ink); border-color:var(--rule)}
+.btn[disabled]{opacity:.35; cursor:default}
+.btn[disabled]:hover{background:var(--ink); border-color:var(--ink)}
+.btn.ghost[disabled]:hover{background:transparent}
+.err{color:var(--accent); font-size:13px; margin-top:10px}
+
+/* ---------- controls ---------- */
+.bar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:var(--surface);
+  border:1px solid var(--rule); padding:11px 14px; margin-bottom:16px; box-shadow:var(--shadow)}
+.bar select{font-family:inherit; font-size:13.5px; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-bottom:2px solid var(--calm); padding:6px 9px; border-radius:0}
+.bar label{font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.bar .spacer{flex:1}
+.stepinfo{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted);
+  font-variant-numeric:tabular-nums}
+
+/* ---------- layout ---------- */
+.grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,430px); gap:20px; align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface); border:1px solid var(--rule); box-shadow:var(--shadow); padding:18px 20px}
+.panel + .panel{margin-top:16px}
+.panel h2{font-size:16px; margin-bottom:2px}
+.panel .sub{font-size:12px; color:var(--muted); margin-bottom:14px}
+
+/* ---------- tiles ---------- */
+.hand{display:flex; gap:4px; flex-wrap:wrap; align-items:flex-end}
+.tile{width:34px; min-height:46px; background:var(--paper); border:1px solid var(--rule);
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  padding-top:4px; position:relative; font-family:"IBM Plex Mono",monospace; line-height:1.15}
+.tile .n{font-size:15px; font-weight:600; color:var(--ink)}
+.tile .s{font-size:9.5px; color:var(--muted); letter-spacing:.04em}
+.tile.aka .n{color:var(--accent)}
+.tile.m .s{color:var(--accent)} .tile.p .s{color:var(--calm)} .tile.s .s{color:var(--safe)}
+.tile.z .n{font-size:13px}
+.tile .risk{position:absolute; bottom:0; left:0; right:0; height:15px; font-size:9px;
+  display:flex; align-items:center; justify-content:center; color:#fff; font-weight:600}
+.tile.big{width:40px; min-height:62px}
+.tile.drawn{outline:2px solid var(--calm); outline-offset:1px}
+.tile.picked{outline:2px solid var(--accent); outline-offset:1px}
+.pond{display:grid; grid-template-columns:repeat(6,auto); gap:3px; justify-content:start}
+.pond .tile{width:25px; min-height:33px; padding-top:2px}
+.pond .tile .n{font-size:11.5px} .pond .tile .s{font-size:8px}
+.pond .tile.rt{background:var(--accent-soft); border-color:var(--accent)}
+.pond .tile.dim{opacity:.42}
+.melds{display:flex; gap:8px; flex-wrap:wrap}
+.meldgrp{display:flex; gap:2px}
+.meldgrp .tile{width:22px; min-height:29px; padding-top:2px; background:var(--sunk)}
+.meldgrp .tile .n{font-size:10.5px} .meldgrp .tile .s{font-size:7.5px}
+
+/* ---------- seats ---------- */
+.seats{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule)}
+.seat{background:var(--surface); padding:12px 14px}
+.seat.hero{background:var(--calm-soft)}
+.seat.turn{box-shadow:inset 3px 0 0 var(--accent)}
+.seathead{display:flex; align-items:baseline; gap:9px; margin-bottom:8px; flex-wrap:wrap}
+.seathead .who{font-weight:700; color:var(--ink); font-size:14px}
+.seathead .sc{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;
+  color:var(--muted); font-size:12.5px}
+.badge{font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.06em;
+  padding:1px 6px; border:1px solid currentColor}
+.badge.r{color:var(--accent)} .badge.o{color:var(--c4)} .badge.d{color:var(--c3)}
+.badge.t{color:var(--safe)} .badge.q{color:var(--faint)}
+.threat{font-size:11.5px; color:var(--muted); margin-top:7px; font-family:"IBM Plex Mono",monospace}
+
+/* ---------- verdict ---------- */
+.verdict{display:flex; gap:20px; align-items:baseline; flex-wrap:wrap; margin-bottom:14px}
+.verdict .big{font-family:"IBM Plex Mono",monospace; font-size:30px; font-weight:600;
+  color:var(--ink); line-height:1; font-variant-numeric:tabular-nums}
+.verdict .cap{font-size:11.5px; color:var(--muted); line-height:1.45}
+.call{border-left:3px solid var(--accent); padding:10px 0 10px 14px; margin-bottom:14px}
+.call .hd{font-family:"Noto Serif TC",serif; font-size:19px; font-weight:700; color:var(--ink)}
+.call .bd{font-size:13px; color:var(--body); margin-top:3px}
+.call.go{border-left-color:var(--safe)}
+.call.stop{border-left-color:var(--accent)}
+.call.neutral{border-left-color:var(--muted)}
+
+table{border-collapse:collapse; width:100%; font-size:12.5px}
+th,td{padding:5px 8px; text-align:right; border-bottom:1px solid var(--hair); white-space:nowrap}
+th{font-family:"IBM Plex Mono",monospace; font-size:9.5px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted); font-weight:500; border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+td.num{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; color:var(--ink)}
+tbody tr:last-child td{border-bottom:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+.note{font-size:11.5px; color:var(--muted); line-height:1.55; margin:10px 0 0}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-size:12.5px; margin-bottom:12px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0; color:var(--ink); font-family:"IBM Plex Mono",monospace;
+  font-variant-numeric:tabular-nums}
+.hidden{display:none !important}
+footer{margin-top:44px; border-top:1px solid var(--rule); padding-top:16px; font-size:12px; color:var(--muted)}
+footer a{color:var(--accent)}
+code{font-family:"IBM Plex Mono",monospace; background:var(--sunk); padding:1px 4px; color:var(--ink)}
+/* ---------- 錯誤報告 ---------- */
+.tabs{display:flex; gap:0; align-items:center; border-bottom:1px solid var(--rule);
+  margin-bottom:20px; flex-wrap:wrap}
+.tab{font-family:inherit; font-size:14px; font-weight:500; color:var(--muted);
+  background:none; border:none; border-bottom:2px solid transparent;
+  padding:9px 16px; cursor:pointer; margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink); border-bottom-color:var(--accent); font-weight:700}
+.tab:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.scoreline{display:flex; gap:26px; align-items:baseline; flex-wrap:wrap; margin-bottom:6px}
+.scoreline .big{font-family:"IBM Plex Mono",monospace; font-size:38px; font-weight:600;
+  color:var(--ink); line-height:1; font-variant-numeric:tabular-nums}
+.scoreline .cap{font-size:12.5px; color:var(--muted); line-height:1.5}
+.scoreline .cap b{display:block; color:var(--ink); font-size:15px}
+.cats{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule); margin-top:4px}
+.cat{display:grid; grid-template-columns:1fr auto auto; gap:14px; align-items:center;
+  background:var(--surface); padding:9px 14px; font-size:13.5px}
+.cat .nm{color:var(--ink); font-weight:500}
+.cat .ct,.cat .pt{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;
+  font-size:13px; color:var(--muted)}
+.cat.z .nm,.cat.z .ct,.cat.z .pt{color:var(--faint)}
+.mistakes{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule)}
+.mk{background:var(--surface); padding:12px 14px; display:grid;
+  grid-template-columns:88px 1fr auto; gap:14px; align-items:start;
+  cursor:pointer; text-align:left; border:none; font-family:inherit; width:100%}
+.mk:hover{background:var(--calm-soft)}
+.mk:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.mk .where{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); line-height:1.5}
+.mk .where b{display:block; color:var(--ink); font-size:13px; font-weight:600}
+.mk .what{font-size:13.5px; color:var(--body); line-height:1.6}
+.mk .what .t{color:var(--ink); font-weight:600}
+.mk .cost{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;
+  font-size:15px; font-weight:600; color:var(--accent); white-space:nowrap}
+.mk .tag{display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:10px;
+  letter-spacing:.06em; padding:1px 6px; border:1px solid currentColor; margin-right:7px}
+.mk .tag.push{color:var(--accent)} .mk .tag.genb{color:var(--accent)}
+.mk .tag.fold{color:var(--calm)} .mk .tag.riichi{color:var(--safe)}
+.mk .mini{display:inline-flex; gap:2px; vertical-align:-9px; margin:0 3px}
+.mk .mini .tile{width:22px; min-height:29px; padding-top:2px}
+.mk .mini .tile .n{font-size:11px} .mk .mini .tile .s{font-size:7.5px}
+.clean{background:var(--surface); border:1px solid var(--rule); padding:22px;
+  text-align:center; color:var(--muted); font-size:14px}
+.clean b{color:var(--safe); display:block; font-size:17px; margin-bottom:6px}
+.filelist{font-size:12px; color:var(--muted); margin-top:10px; line-height:1.7}
+</style>
+
+<div class="wrap">
+<header class="mast">
+  <div>
+    <div class="eyebrow">牌譜檢討 · 只告訴你錯哪</div>
+    <h1>牌譜檢討台</h1>
+  </div>
+  <p class="tagline">丟牌譜進來（可以一次丟一整批）。它重建每一巡的完整狀態，
+  掃過你每一次該切牌的當下，只把<b>被標記的決策</b>列出來，依代價排序 ——
+  想看細節再點進去逐巡對答案。</p>
+</header>
+
+<div class="loader" id="loader">
+  <h2>載入牌譜</h2>
+  <p><b>可以一次選很多場</b>。檔案完全在你的瀏覽器裡解開，不會上傳到任何地方。
+  支援 gzip 壓縮的 <code>.mjlog</code>，也吃已經解開的 XML。</p>
+  <p style="font-size:12.5px">還沒有牌譜檔？天鳳的牌譜連結是
+  <code>tenhou.net/0/?log=<b>牌譜ID</b>&amp;tw=<b>座位</b></code>，
+  把它改成 <code>tenhou.net/0/log/?<b>牌譜ID</b></code> 就會下載到 XML。
+  存檔時<b>務必保留 <code>&amp;tw=座位</code></b> —— 牌譜本身沒有記錄你是誰，
+  這個工具是靠檔名認出哪一家是你的。</p>
+  <input type="file" id="file" accept=".mjlog,.xml,.gz" class="hidden" multiple>
+  <button class="btn" id="pick">選擇檔案</button>
+  <button class="btn ghost" id="demo">用範例牌譜試試</button>
+  <div class="err hidden" id="err"></div>
+</div>
+
+<div id="tabs" class="tabs hidden">
+  <button class="tab on" id="tab-report">錯哪</button>
+  <button class="tab" id="tab-step">逐步檢討</button>
+  <span class="spacer"></span>
+  <span class="stepinfo" id="loginfo"></span>
+  <button class="btn ghost" id="more">＋ 再加牌譜</button>
+</div>
+
+<div id="report" class="hidden"></div>
+
+<div id="app" class="hidden">
+  <div class="bar">
+    <label>局
+      <select id="sel-hand"></select>
+    </label>
+    <label>我是
+      <select id="sel-hero">
+        <option value="0">起家(0)</option><option value="1">南家(1)</option>
+        <option value="2">西家(2)</option><option value="3">北家(3)</option>
+      </select>
+    </label>
+    <label>打點估計
+      <select id="sel-val">
+        <option value="auto">依寶牌自動</option>
+        <option value="1000">1000</option><option value="2000">2000</option>
+        <option value="3900">3900</option><option value="5200">5200</option>
+        <option value="8000">8000</option><option value="12000">12000</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="blind" checked> 蓋住他家手牌</label>
+    <span class="spacer"></span>
+    <span class="stepinfo" id="stepinfo"></span>
+    <button class="btn ghost" id="prev">◀</button>
+    <button class="btn ghost" id="next">▶</button>
+    <button class="btn" id="nextdec">下一個我的決策 ⏭</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h2 id="boardtitle">牌桌</h2>
+        <div class="sub" id="boardsub"></div>
+        <div class="seats" id="seats"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" id="advice">
+        <h2>判斷器</h2>
+        <div class="sub" id="advsub"></div>
+        <div id="advbody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>所有數字來自 <b>另一位玩家（樣本玩家）1,696 場牌譜</b>的實測表 ——
+  那是一批鳳凰卓的對局，所以這裡的對手模型比一般場的對手更強、更會降：牌別放銃率與巡目曲線（L2/O2）、
+  容許放銃率 <span class="mono">p* = 和了率 × 打點 ÷ 失点 ÷ k</span>（O3）、
+  威脅倍率（N1/M3）、壁與字牌見え修正（D1/D4）、立直判斷（Q2）。
+  完整推導見<b>攻防手帳</b>。</p>
+  <p>⚠️ 這是<b>賽後檢討工具</b>。天鳳規約禁止對局中使用外部輔助程式，
+  這裡刻意只吃已經打完的牌譜檔，不連線、不即時讀取。</p>
+</footer>
+</div>
+
+<script>
+/* ================================================================
+   1. 引擎 —— 由 mahjong_core.py 直接移植
+   tile34 = tile136 >> 2；0-8 萬 / 9-17 筒 / 18-26 索 / 27-33 東南西北白發中
+   ================================================================ */
+// >>> ENGINE-START (verify_js_engine.py slices between these markers)
+const KOKUSHI = [0,8,9,17,18,26,27,28,29,30,31,32,33];
+const AKA = new Set([16,52,88]);            // 赤 5m/5p/5s 的 tile136 id
+
+function sets_(c, start, need){
+  if(need === 0) return !c.some(x => x);
+  for(let i = start; i < 34; i++){
+    if(!c[i]) continue;
+    if(c[i] >= 3){
+      c[i] -= 3;
+      if(sets_(c, i, need-1)){ c[i] += 3; return true; }
+      c[i] += 3;
+    }
+    if(i < 27 && i % 9 <= 6 && c[i+1] && c[i+2]){
+      c[i]--; c[i+1]--; c[i+2]--;
+      const ok = sets_(c, i, need-1);
+      c[i]++; c[i+1]++; c[i+2]++;
+      if(ok) return true;
+    }
+    return false;
+  }
+  return false;
+}
+function isWin(c, melds){
+  if(melds === 0){
+    let pairs = 0; for(let i=0;i<34;i++) if(c[i]===2) pairs++;
+    if(pairs === 7) return true;
+    let tot = 0; for(let i=0;i<34;i++) tot += c[i];
+    if(tot === 14 && KOKUSHI.every(i => c[i] >= 1)){
+      let out = 0;
+      for(let i=0;i<34;i++) if(!KOKUSHI.includes(i)) out += c[i];
+      if(out === 0) return true;
+    }
+  }
+  const need = 4 - melds;
+  for(let p = 0; p < 34; p++){
+    if(c[p] >= 2){
+      c[p] -= 2;
+      const ok = sets_(c, 0, need);
+      c[p] += 2;
+      if(ok) return true;
+    }
+  }
+  return false;
+}
+function waits(c13, melds){
+  const out = [], c = c13.slice();
+  for(let t = 0; t < 34; t++){
+    if(c[t] >= 4) continue;
+    c[t]++;
+    if(isWin(c, melds)) out.push(t);
+    c[t]--;
+  }
+  return out;
+}
+function walk_(c, i, sets, parts, pair, best){
+  while(i < 34 && c[i] === 0) i++;
+  if(i === 34){
+    const v = 8 - 2*sets - parts - (pair ? 1 : 0);
+    if(v < best[0]) best[0] = v;
+    return;
+  }
+  const room = sets + parts < 4;
+  if(room && c[i] >= 3){ c[i]-=3; walk_(c,i,sets+1,parts,pair,best); c[i]+=3; }
+  if(room && i < 27 && i%9 <= 6 && c[i+1] && c[i+2]){
+    c[i]--; c[i+1]--; c[i+2]--; walk_(c,i,sets+1,parts,pair,best); c[i]++; c[i+1]++; c[i+2]++;
+  }
+  if(c[i] >= 2 && !pair){ c[i]-=2; walk_(c,i,sets,parts,true,best); c[i]+=2; }
+  if(room && c[i] >= 2){ c[i]-=2; walk_(c,i,sets,parts+1,pair,best); c[i]+=2; }
+  if(room && i < 27 && i%9 <= 7 && c[i+1]){
+    c[i]--; c[i+1]--; walk_(c,i,sets,parts+1,pair,best); c[i]++; c[i+1]++;
+  }
+  if(room && i < 27 && i%9 <= 6 && c[i+2]){
+    c[i]--; c[i+2]--; walk_(c,i,sets,parts+1,pair,best); c[i]++; c[i+2]++;
+  }
+  c[i]--; walk_(c,i,sets,parts,pair,best); c[i]++;
+}
+function shanten(c13, melds){
+  melds = melds || 0;
+  const best = [8];
+  walk_(c13.slice(), 0, melds, 0, false, best);
+  let out = best[0];
+  if(melds === 0){
+    let pairs = 0, kinds = 0;
+    for(const x of c13){ if(x >= 2) pairs++; if(x) kinds++; }
+    const chiitoi = 6 - pairs + Math.max(0, 7 - kinds);
+    let types = 0, hasPair = false;
+    for(const i of KOKUSHI){ if(c13[i]) types++; if(c13[i] >= 2) hasPair = true; }
+    const kokushi = 13 - types - (hasPair ? 1 : 0);
+    out = Math.min(out, chiitoi, kokushi);
+  }
+  return out;
+}
+// 注意：pon/kakan 的欄位 //3 之後已經是 tile34，kan 的欄位才是 tile136 要再 //4。
+// 兩個分支就挨在一起，套錯會靜靜地解出別的牌。
+function decodeMeld(m){
+  m = parseInt(m, 10);
+  const fromWho = m & 0x3;
+  if(m & 0x4){
+    let t = (m & 0xFC00) >> 10;
+    const pos = t % 3; t = Math.floor(t/3);
+    const base = Math.floor(t/7)*9 + (t%7);
+    const run = [base, base+1, base+2];
+    return {kind:"chi", t34:base, removed:run.filter((_,i) => i !== pos)};
+  }
+  if(m & 0x18){
+    const t34 = Math.floor(((m & 0xFE00) >> 9) / 3);
+    if(m & 0x8) return {kind:"pon", t34, removed:[t34, t34]};
+    return {kind:"kakan", t34, removed:[t34]};
+  }
+  if(m & 0x20){
+    const t34 = Math.floor(((m & 0xFF00) >> 8) / 4);
+    return {kind:"nuki", t34, removed:[t34]};
+  }
+  const t34 = Math.floor(((m & 0xFF00) >> 8) / 4);
+  if(fromWho === 0) return {kind:"ankan", t34, removed:[t34,t34,t34,t34]};
+  return {kind:"minkan", t34, removed:[t34,t34,t34]};
+}
+function meldTileIds(m){
+  m = parseInt(m, 10);
+  if(m & 0x4){
+    let t = (m & 0xFC00) >> 10; t = Math.floor(t/3);
+    const base = Math.floor(t/7)*9 + (t%7);
+    return [0,1,2].map(i => 4*(base+i) + ((m >> (3 + 2*i)) & 0x3));
+  }
+  if(m & 0x18){
+    const unused = (m & 0x60) >> 5;
+    const t34 = Math.floor(((m & 0xFE00) >> 9) / 3);
+    const ids = [];
+    for(let i=0;i<4;i++) if(i !== unused) ids.push(4*t34 + i);
+    if(m & 0x10) ids.push(4*t34 + unused);
+    return ids;
+  }
+  if(m & 0x20) return [(m & 0xFF00) >> 8];
+  const t34 = Math.floor(((m & 0xFF00) >> 8) / 4);
+  return [0,1,2,3].map(i => 4*t34 + i);
+}
+function doraOf(ind34){
+  if(ind34 < 27) return ind34 - (ind34 % 9) + ((ind34 % 9 + 1) % 9);
+  if(ind34 < 31) return 27 + ((ind34 - 27 + 1) % 4);
+  return 31 + ((ind34 - 31 + 1) % 3);
+}
+
+// <<< ENGINE-END
+
+/* ================================================================
+   2. 牌譜解析 —— 跟 iter_events 同一套 tag 文法
+   ================================================================ */
+const DRAW = {T:0, U:1, V:2, W:3}, DISC = {D:0, E:1, F:2, G:3};
+const TAG_RE = /<([^>]+?)\/?>/g;
+const ATTR_RE = /(\w+)="([^"]*)"/g;
+const SIMPLE_RE = /^([TUVWDEFG])(\d{1,3})$/;
+
+function parseEvents(xml){
+  const out = [];
+  let m;
+  TAG_RE.lastIndex = 0;
+  while((m = TAG_RE.exec(xml)) !== null){
+    const raw = m[1].trim();
+    const s = SIMPLE_RE.exec(raw);
+    if(s){ out.push({name:s[1], tile:parseInt(s[2],10)}); continue; }
+    const name = raw.split(" ")[0];
+    const attrs = {};
+    ATTR_RE.lastIndex = 0;
+    let a;
+    while((a = ATTR_RE.exec(raw)) !== null) attrs[a[1]] = a[2];
+    out.push({name, attrs});
+  }
+  return out;
+}
+
+/* 重播成一連串 frame。每個 frame 是那一刻的完整桌面。 */
+function buildFrames(events){
+  const hands = [[],[],[],[]];
+  let melds, ponds, riichi, riichiAt, opened, safe, ndisc, streak, lastDraw, seen;
+  let ind = [], scores = [250,250,250,250], kyoku = 0, honba = 0, oya = 0;
+  let reachPending = null, gdisc = 0;
+  const frames = [], handIndex = [];
+  let started = false;
+
+  function reset(){
+    melds = [[],[],[],[]]; ponds = [[],[],[],[]];
+    riichi = [false,false,false,false]; riichiAt = [-1,-1,-1,-1];
+    opened = [false,false,false,false];
+    safe = [new Set(), new Set(), new Set(), new Set()];
+    ndisc = [0,0,0,0]; streak = [0,0,0,0]; lastDraw = [null,null,null,null];
+    seen = new Array(34).fill(0);
+    reachPending = null; gdisc = 0;
+  }
+  function snap(kind, actor, tile){
+    frames.push({
+      kind, actor, tile,
+      hands: hands.map(h => h.slice()),
+      melds: melds.map(m => m.map(x => ({...x, ids:x.ids.slice()}))),
+      ponds: ponds.map(p => p.map(x => ({...x}))),
+      riichi: riichi.slice(), opened: opened.slice(),
+      safe: safe.map(s => new Set(s)), seen: seen.slice(),
+      ndisc: ndisc.slice(), streak: streak.slice(),
+      lastDraw: lastDraw.slice(),
+      ind: ind.slice(), scores: scores.slice(),
+      kyoku, honba, oya, hi: handIndex.length - 1
+    });
+  }
+
+  for(const ev of events){
+    if(ev.name === "INIT"){
+      const seed = ev.attrs.seed.split(",");
+      kyoku = parseInt(seed[0],10); honba = parseInt(seed[1],10);
+      oya = parseInt(ev.attrs.oya,10);
+      scores = ev.attrs.ten.split(",").map(x => parseInt(x,10));
+      reset();
+      ind = [Math.floor(parseInt(seed[5],10)/4)];
+      seen[ind[0]]++;
+      for(let p=0;p<4;p++){
+        const c = new Array(34).fill(0);
+        for(const tid of ev.attrs["hai"+p].split(",")) if(tid) c[Math.floor(+tid/4)]++;
+        hands[p] = c;
+      }
+      handIndex.push({kyoku, honba, oya, start:frames.length});
+      started = true;
+      snap("init", oya, null);
+      continue;
+    }
+    if(!started) continue;
+
+    if(ev.name in DRAW){
+      const p = DRAW[ev.name];
+      hands[p][Math.floor(ev.tile/4)]++;
+      lastDraw[p] = ev.tile;
+      snap("draw", p, ev.tile);
+      continue;
+    }
+    if(ev.name in DISC){
+      const w = DISC[ev.name], t34 = Math.floor(ev.tile/4);
+      hands[w][t34]--;
+      const tsumogiri = lastDraw[w] === ev.tile;
+      lastDraw[w] = null;
+      ndisc[w]++; gdisc++;
+      const declaring = reachPending === w;
+      ponds[w].push({id:ev.tile, t34, riichi:declaring, tsumogiri});
+      seen[t34]++;
+      // 立直家對每一張通過的牌永久振聽，安全牌一路累積；
+      // 門前/副露家只對自己河裡的牌振聽。
+      for(let o = 0; o < 4; o++){
+        if(o === w || riichi[o]) safe[o].add(t34);
+      }
+      if(declaring){ riichi[w] = true; riichiAt[w] = gdisc; reachPending = null; }
+      streak[w] = tsumogiri ? streak[w] + 1 : 0;
+      snap("discard", w, ev.tile);
+      continue;
+    }
+    if(ev.name === "N"){
+      const w = parseInt(ev.attrs.who,10);
+      const d = decodeMeld(ev.attrs.m);
+      for(const t of d.removed) hands[w][t]--;
+      const ids = meldTileIds(ev.attrs.m);
+      // 只把「從手上拿出來的那幾張」算成新亮出的牌。被吃碰的那一張在它被
+      // 打出去的當下就已經進 seen 了，再算一次會讓那張牌看起來比實際安全。
+      // d.removed 剛好就是這個：吃/碰 2 張、大明槓 3 張、暗槓 4 張、加槓 1 張。
+      for(const t of d.removed) seen[t]++;
+      if(d.kind === "kakan"){
+        const i = melds[w].findIndex(x => x.kind === "pon" && x.t34 === d.t34);
+        if(i >= 0) melds[w][i] = {kind:"kakan", t34:d.t34, ids};
+        else melds[w].push({kind:d.kind, t34:d.t34, ids});
+      } else {
+        melds[w].push({kind:d.kind, t34:d.t34, ids});
+      }
+      if(d.kind !== "ankan") opened[w] = true;
+      snap("call", w, d.t34);
+      continue;
+    }
+    if(ev.name === "DORA"){
+      const i = Math.floor(parseInt(ev.attrs.hai,10)/4);
+      ind.push(i); seen[i]++;
+      snap("dora", null, i);
+      continue;
+    }
+    if(ev.name === "REACH"){
+      if(ev.attrs.step === "1"){ reachPending = parseInt(ev.attrs.who,10); }
+      else if(ev.attrs.ten){ scores = ev.attrs.ten.split(",").map(x => parseInt(x,10)); }
+      continue;
+    }
+    if(ev.name === "AGARI" || ev.name === "RYUUKYOKU"){
+      snap("end", ev.attrs.who !== undefined ? parseInt(ev.attrs.who,10) : null, ev);
+      continue;
+    }
+  }
+  return {frames, handIndex};
+}
+function nMelds(list){ return list.filter(x => x.kind !== "nuki").length; }
+
+/* ================================================================
+   3. 統計模型 —— 全部來自 1,696 場牌譜的實測表
+   ================================================================ */
+// O2：對立直家的實測放銃率（%），依巡目 1-6 / 7-9 / 10-12 / 13+
+const LADDER = [
+  {k:"genbutsu", nm:"現物",       r:[0,0,0,0]},
+  {k:"suji",     nm:"完全筋",     r:[3.11,2.50,2.98,3.18]},
+  {k:"kata",     nm:"片筋",       r:[4.67,7.35,9.24,9.50]},
+  {k:"m19",      nm:"無筋 1/9",   r:[5.01,5.80,6.49,9.31]},
+  {k:"m28",      nm:"無筋 2/8",   r:[5.71,8.13,7.88,10.44]},
+  {k:"m37",      nm:"無筋 3/7",   r:[8.44,7.07,10.74,11.99]},
+  {k:"m456",     nm:"無筋 4/5/6", r:[9.36,12.92,13.90,18.75]}
+];
+const LAD = {}; for(const x of LADDER) LAD[x.k] = x;
+// L1：字牌依「看得見幾枚」（對立直家）
+const HONOR = [3.49, 1.68, 0.10, 0.00];
+// D1：壁對「無筋」牌的倍率（ノーチャンス／ワンチャンス／ツーチャンス／無壁）
+const WALL_MULT = [0.23, 0.61, 0.87, 1.03];
+const WALL_NM = ["ノーチャンス", "ワンチャンス", "ツーチャンス", ""];
+// N1 / M3：各種威脅相對立直的倍率（以無筋放銃率之比）＋ 榮和平均失点
+const THREAT = {
+  riichi_ko:  {nm:"子立直",  mult:1.00, L:6650},
+  riichi_oya: {nm:"親立直",  mult:1.00, L:7900},
+  dama:       {nm:"默聽",    mult:0.56, L:5332},
+  open3:      {nm:"3副露",   mult:0.41, L:4670},
+  open2:      {nm:"2副露",   mult:0.31, L:4033},
+  open1:      {nm:"1副露",   mult:0.15, L:3868}
+};
+// O3：押到底的和了率 W 與實際還要切幾張無筋 k。est = 樣本不足、由鄰格外推
+const HAND = {
+  good: {nm:"テンパイ・好型", w:[0.42,0.379,0.248,0.229], k:[2.00,1.67,1.49,1.39], est:[1,0,0,0]},
+  bad:  {nm:"テンパイ・愚形", w:[0.358,0.286,0.212,0.163], k:[2.04,1.73,1.57,1.32], est:[0,0,0,0]},
+  s1:   {nm:"1シャンテン",    w:[0.197,0.188,0.174,0.135], k:[2.00,1.76,1.53,1.33], est:[0,0,0,0]},
+  s2:   {nm:"2シャンテン",    w:[0.112,0.094,0.058,0.040], k:[1.97,1.64,1.45,1.35], est:[0,0,0,1]},
+  s3:   {nm:"3シャンテン以上", w:[0.062,0.050,0.030,0.020], k:[1.90,1.60,1.40,1.30], est:[1,1,1,1]}
+};
+// Q2：立直 − ダマ 的平均收支差（點），依形 × 巡目
+const RIICHI_EV = {
+  good:[1913, 1208, 1061, 739],
+  bad: [2236, 1799, 1074, 895]
+};
+const RIICHI_SIG = { good:[1,1,1,0], bad:[1,1,1,1] };
+// H1：押牌者實際和了時的打點，依「手牌狀態 × 寶牌枚數」。
+// 用一個平均值會嚴重高估好型聽牌 —— 好型聽牌反而最便宜（無寶牌 3,410 點），
+// 因為它靠的是快、不是大，而預算 = 和了率 × 打點，高估打點就等於高估預算。
+const VAL_BY_CLASS = {
+  good:[3410, 6024, 8663, 10500],
+  bad: [5100, 6365, 9568, 11500],
+  s1:  [5190, 7400, 9987, 11500],
+  s2:  [5174, 7600, 9177, 11000],
+  s3:  [4371, 7079, 9000, 10500]
+};
+// L3：損益平衡打點 V*，依形 × 巡目。手牌價值高於它才該押。
+// 好型 1-6 巡與 2 向聽 10 巡以後的格子在牌譜裡樣本不足，取鄰格保守外推（est=1）。
+const VSTAR = {
+  good:[3000, 3577, 5882, 6550],
+  bad: [2681, 4078, 6675, 7511],
+  s1:  [5423, 6383, 6227, 6767],
+  s2:  [8421, 9337, 15835, 15835]
+};
+const VSTAR_EST = { good:[1,0,0,0], bad:[0,0,0,0], s1:[0,0,0,0], s2:[0,0,0,1] };
+// S 組：段位校準。**只用「有安全牌還過押」**，因為那是唯一隨段位單調下降的
+// 指標（0.28 → 0.07，七格全部往下），而且在鳳凰卓內部同樣成立。佔標記數八成的
+// 過降與立直見送在三段和九段身上一樣多 —— 那兩類量到的是「模型跟你意見不同」，
+// 不是失誤，拿來估段位只會是雜訊。
+const DAN_FIT = {slope:-0.03258, intercept:0.64726, sd:0.4444};
+const DAN_NM = ["初段","二段","三段","四段","五段","六段","七段","八段","九段","十段","天鳳位"];
+function danName(x){
+  const i = Math.round(Math.max(10, Math.min(20, x))) - 10;
+  return (x < 9.5 ? "初段以下" : x > 20.4 ? "天鳳位" : DAN_NM[i]);
+}
+const TURN_NM = ["1–6巡", "7–9巡", "10–12巡", "13巡以降"];
+function turnBand(t){ return t <= 6 ? 0 : t <= 9 ? 1 : t <= 12 ? 2 : 3; }
+
+function sujiClass(t34, safeSet){
+  if(safeSet.has(t34)) return "genbutsu";
+  if(t34 >= 27) return "honor";
+  const n = t34 % 9, s = Math.floor(t34/9);
+  const lo = s*9 + n - 3, hi = s*9 + n + 3;
+  if(n <= 2) return safeSet.has(hi) ? "suji" : "musuji";
+  if(n >= 6) return safeSet.has(lo) ? "suji" : "musuji";
+  const a = safeSet.has(lo), b = safeSet.has(hi);
+  if(a && b) return "suji";
+  if(a || b) return "kata";
+  return "musuji";
+}
+function musujiKey(t34){
+  const n = t34 % 9 + 1;
+  if(n === 1 || n === 9) return "m19";
+  if(n === 2 || n === 8) return "m28";
+  if(n === 3 || n === 7) return "m37";
+  return "m456";
+}
+// D1：三條順子路線裡最寬鬆那條的瓶頸還剩幾枚
+function wallLevel(t34, seen, myHand){
+  if(t34 >= 27) return 3;
+  const s = Math.floor(t34/9), n = t34 % 9;
+  const left = (k) => {
+    const i = s*9 + k;
+    if(k < 0 || k > 8) return -1;
+    return 4 - seen[i] - myHand[i];
+  };
+  const routes = [];
+  if(n <= 6) routes.push(Math.min(left(n+1), left(n+2)));
+  if(n >= 2) routes.push(Math.min(left(n-2), left(n-1)));
+  if(n >= 1 && n <= 7) routes.push(Math.min(left(n-1), left(n+1)));
+  const live = routes.filter(x => x >= 0);
+  if(!live.length) return 3;
+  return Math.min(3, Math.max(0, Math.max(...live)));
+}
+
+/* 這一刻，對某一位對手切這張牌的放銃率（%） */
+function tileRisk(t34, threat, frame, band, myHand){
+  const cls = sujiClass(t34, threat.safe);
+  if(cls === "genbutsu") return {pct:0, cls:"現物", mod:""};
+  if(cls === "honor"){
+    const vis = Math.min(3, frame.seen[t34] + myHand[t34] - 1);
+    return {pct: HONOR[Math.max(0,vis)] * threat.mult, cls:"字牌 " + Math.max(0,vis) + "枚見", mod:""};
+  }
+  let base, nm, mod = "";
+  if(cls === "suji"){ base = LAD.suji.r[band]; nm = "完全筋"; }
+  else if(cls === "kata"){ base = LAD.kata.r[band]; nm = "片筋"; }
+  else {
+    const key = musujiKey(t34);
+    base = LAD[key].r[band]; nm = LAD[key].nm;
+    const wl = wallLevel(t34, frame.seen, myHand);
+    base *= WALL_MULT[wl];
+    if(WALL_NM[wl]) mod = WALL_NM[wl];
+  }
+  const doras = frame.ind.map(doraOf);
+  if(doras.includes(t34)){ base *= 1.25; mod = mod ? mod + " · 寶牌" : "寶牌"; }
+  return {pct: base * threat.mult, cls:nm, mod};
+}
+
+/* 桌上每一位對手現在構成什麼威脅 */
+function threatsOf(frame, hero){
+  const out = [];
+  for(let o = 0; o < 4; o++){
+    if(o === hero) continue;
+    const nm = nMelds(frame.melds[o]);
+    let key = null, tenpai = null, why = "";
+    if(frame.riichi[o]){
+      key = (o === frame.oya) ? "riichi_oya" : "riichi_ko";
+      tenpai = 1.00; why = "立直";
+    } else if(frame.opened[o] && nm >= 1){
+      key = nm >= 3 ? "open3" : nm === 2 ? "open2" : "open1";
+      tenpai = nm >= 3 ? 0.82 : nm === 2 ? 0.51 : 0.24;
+      why = nm + " 副露";
+    } else {
+      // M4：門前、連續摸切 k 巡 → 其實已聽牌的機率
+      const band = turnBand(frame.ndisc[o] || 1);
+      const st = Math.min(4, frame.streak[o]);
+      const TELL = [[0.002,0.023,0.045,0.065],[0.004,0.026,0.067,0.124],
+                    [0.004,0.026,0.072,0.170],[0.002,0.024,0.069,0.213],
+                    [0.000,0.016,0.067,0.217]];
+      tenpai = TELL[st][band];
+      if(tenpai >= 0.10){ key = "dama"; why = "連續摸切 " + frame.streak[o] + " 巡"; }
+    }
+    out.push({seat:o, key, tenpai, why, nm,
+              mult: key ? THREAT[key].mult * (key === "dama" ? tenpai/1.0 : 1) : 0,
+              L: key ? THREAT[key].L : 6650,
+              label: key ? THREAT[key].nm : "無威脅",
+              safe: frame.safe[o], live: !!key});
+  }
+  return out;
+}
+
+/* 14 張時，手牌真正的價值是「最好的那一張打法」之後的型，不是摸切之後的型 */
+function cmpSc(a, b){ for(let i = 0; i < a.length; i++){ if(a[i] !== b[i]) return a[i]-b[i]; } return 0; }
+function bestShape(c, md, seen){
+  let best = null;
+  for(let t = 0; t < 34; t++){
+    if(!c[t]) continue;
+    const d = c.slice(); d[t]--;
+    const sh = shanten(d, md);
+    const wl = sh === 0 ? waits(d, md) : [];
+    let wn = 0;
+    for(const x of wl) wn += Math.max(0, 4 - d[x] - seen[x]);
+    const good = wl.length >= 3 || (wl.length === 2 && wn >= 6);
+    const sc = [sh, good ? 0 : 1, -wn];
+    if(!best || cmpSc(sc, best.sc) < 0) best = {t, sh, waits:wl, waitN:wn, good, sc};
+  }
+  return best;
+}
+
+/* 我這一手值多少、買得起多少風險 */
+function myState(frame, hero, valSel){
+  const c = frame.hands[hero].slice();
+  const md = nMelds(frame.melds[hero]);
+  const total = c.reduce((a,b) => a+b, 0);
+  const drawn = frame.lastDraw[hero];
+  // 判斷用的是「打出一張之後」的 13 張型，所以摸進來的那張要先扣掉
+  let c13 = c.slice(), sh, wl, waitN, good;
+  if(total + 3*md === 14){
+    // 摸切之後的型會低估手牌 —— 剛摸到的那張若有用，摸切就是最差的一種打法
+    const b = bestShape(c, md, frame.seen);
+    c13 = c.slice(); c13[b.t]--;
+    sh = b.sh; wl = b.waits; waitN = b.waitN; good = b.good;
+  } else {
+    sh = shanten(c13, md);
+    wl = sh === 0 ? waits(c13, md) : [];
+    waitN = 0;
+    for(const t of wl) waitN += Math.max(0, 4 - c13[t] - frame.seen[t]);
+    good = wl.length >= 3 || (wl.length === 2 && waitN >= 6);
+  }
+  const doras = frame.ind.map(doraOf);
+  let dora = 0;
+  for(let t = 0; t < 34; t++) dora += c[t] * doras.filter(d => d === t).length;
+  for(const m of frame.melds[hero]) for(const id of m.ids){
+    if(doras.includes(Math.floor(id/4))) dora++;
+    if(AKA.has(id)) dora++;
+  }
+  const cls = sh === 0 ? (good ? "good" : "bad") : sh === 1 ? "s1" : sh === 2 ? "s2" : "s3";
+  const value = valSel === "auto"
+    ? VAL_BY_CLASS[cls][Math.min(3, dora)] : parseInt(valSel, 10);
+  const furiten = wl.some(t => frame.ponds[hero].some(x => x.t34 === t));
+  return {c, c13, md, sh, waits:wl, waitN, good, dora, cls, value, furiten,
+          menzen: !frame.opened[hero], drawn, count:total + 3*md};
+}
+
+/* ================================================================
+   4. 介面
+   ================================================================ */
+const NUMS = ["","1","2","3","4","5","6","7","8","9"];
+const HON = ["東","南","西","北","白","發","中"];
+const SUIT = ["m","p","s"];
+const SEATNM = ["東","南","西","北"];
+const KYOKUNM = ["東1","東2","東3","東4","南1","南2","南3","南4"];
+
+function tileHTML(t34, opt){
+  opt = opt || {};
+  const cls = ["tile"];
+  let n, s;
+  if(t34 >= 27){ cls.push("z"); n = HON[t34-27]; s = "&nbsp;"; }
+  else { const su = Math.floor(t34/9); cls.push(SUIT[su]); n = NUMS[t34%9+1]; s = SUIT[su]; }
+  if(opt.aka) cls.push("aka");
+  if(opt.extra) cls.push(opt.extra);
+  let risk = "";
+  if(opt.risk !== undefined){
+    const p = opt.risk;
+    const col = p === 0 ? "var(--c1)" : p < 1.5 ? "var(--c2)" : p < 3.5 ? "var(--c3)"
+              : p < 6 ? "var(--c4)" : p < 9 ? "var(--c5)" : "var(--c6)";
+    risk = '<span class="risk" style="background:' + col + '">'
+         + (p === 0 ? "安" : p.toFixed(1)) + '</span>';
+    cls.push("big");
+  }
+  return '<span class="' + cls.join(" ") + '"' + (opt.title ? ' title="' + opt.title + '"' : '')
+       + '><span class="n">' + n + '</span><span class="s">' + s + '</span>' + risk + '</span>';
+}
+function handHTML(c, opt){
+  opt = opt || {};
+  const out = [];
+  for(let t = 0; t < 34; t++) for(let i = 0; i < c[t]; i++) out.push(t);
+  return out.map(t => tileHTML(t, opt.per ? opt.per(t) : {})).join("");
+}
+
+const S = {frames:[], handIndex:[], hero:0, i:0, blind:true, val:"auto", name:"",
+           logs:[], cur:-1, items:[], decisions:0};
+const $ = id => document.getElementById(id);
+
+function fmtScore(v){ return (v*100).toLocaleString(); }
+
+function render(){
+  const f = S.frames[S.i];
+  if(!f) return;
+  const hero = S.hero;
+  $("boardtitle").textContent = KYOKUNM[f.kyoku] + (f.honba ? " " + f.honba + "本場" : "");
+  const doras = f.ind.map(doraOf);
+  $("boardsub").innerHTML = "寶牌指示牌 " + f.ind.map(i => tileHTML(i)).join("")
+    + ' <span class="mono" style="color:var(--muted)">→ 寶牌 '
+    + doras.map(d => tileHTML(d)).join("") + "</span>";
+  $("stepinfo").textContent = (S.i+1) + " / " + S.frames.length;
+
+  // ---- 四家 ----
+  const seats = [];
+  for(let p = 0; p < 4; p++){
+    const isHero = p === hero;
+    const nm = nMelds(f.melds[p]);
+    const badges = [];
+    if(f.riichi[p]) badges.push('<span class="badge r">立直</span>');
+    if(nm) badges.push('<span class="badge o">' + nm + '副露</span>');
+    if(p === f.oya) badges.push('<span class="badge q">親</span>');
+    if(!isHero && !f.riichi[p] && !f.opened[p] && f.streak[p] >= 2)
+      badges.push('<span class="badge d">摸切' + f.streak[p] + '</span>');
+    const hidden = S.blind && !isHero;
+    const handHtml = hidden
+      ? '<span class="mono" style="color:var(--faint);font-size:12px">— 手牌已蓋 —</span>'
+      : handHTML(f.hands[p]);
+    const meldHtml = f.melds[p].map(m =>
+      '<span class="meldgrp">' + m.ids.map(id =>
+        tileHTML(Math.floor(id/4), {aka:AKA.has(id)})).join("") + '</span>').join("");
+    const pondHtml = f.ponds[p].map(x => tileHTML(x.t34, {
+      aka: AKA.has(x.id),
+      extra: (x.riichi ? "rt " : "") + (x.tsumogiri ? "dim" : "")
+    })).join("");
+    seats.push(
+      '<div class="seat' + (isHero ? " hero" : "") + (f.actor === p ? " turn" : "") + '">'
+      + '<div class="seathead"><span class="who">' + SEATNM[(p - f.oya + 4) % 4] + '家'
+      + (isHero ? "（我）" : "") + '</span>'
+      + '<span class="sc mono">' + fmtScore(f.scores[p]) + '</span>' + badges.join(" ") + '</div>'
+      + '<div class="hand" style="margin-bottom:7px">' + handHtml
+      + (meldHtml ? '<span style="width:10px"></span>' + meldHtml : "") + '</div>'
+      + '<div class="pond">' + pondHtml + '</div>'
+      + '</div>');
+  }
+  $("seats").innerHTML = seats.join("");
+
+  // ---- 判斷器 ----
+  const me = myState(f, hero, S.val);
+  const band = turnBand(Math.max(1, f.ndisc[hero] + (f.kind === "draw" && f.actor === hero ? 1 : 0)));
+  const threats = threatsOf(f, hero).filter(t => t.live);
+  const hd = HAND[me.cls];
+  const W = hd.w[band], K = hd.k[band];
+  const isDecision = f.kind === "draw" && f.actor === hero;
+
+  $("advsub").innerHTML = isDecision
+    ? '<b style="color:var(--accent)">輪到我切牌</b> · 第 ' + (f.ndisc[hero]+1) + ' 巡 · ' + TURN_NM[band]
+    : '第 ' + Math.max(1, f.ndisc[hero]) + ' 巡 · ' + TURN_NM[band] + ' · 等待我的下一次摸牌';
+
+  const parts = [];
+
+  // 我的手
+  parts.push('<dl class="kv">'
+    + '<dt>我的手</dt><dd>' + (me.sh === 0 ? (me.good ? "聽牌・好型" : "聽牌・愚形")
+        : me.sh + " 向聽") + (me.menzen ? "・門前" : "・副露") + '</dd>'
+    + (me.sh === 0 ? '<dt>待牌</dt><dd>' + me.waits.map(t => tileHTML(t)).join("")
+        + ' <span style="color:var(--muted)">殘 ' + me.waitN + ' 枚</span>'
+        + (me.furiten ? ' <b style="color:var(--accent)">振聽</b>' : "") + '</dd>' : "")
+    + '<dt>寶牌</dt><dd>' + me.dora + ' 枚</dd>'
+    + '<dt>打點估計</dt><dd>' + me.value.toLocaleString() + ' 點</dd>'
+    + '</dl>');
+
+  // 威脅
+  if(!threats.length){
+    parts.push('<div class="call neutral"><div class="hd">場上無威脅</div>'
+      + '<div class="bd">沒有立直、沒有副露、也沒有夠強的摸切訊號。這一巡照手牌效率打。</div></div>');
+  } else {
+    const rows = threats.map(t =>
+      '<tr><td>' + SEATNM[(t.seat - f.oya + 4) % 4] + '家</td>'
+      + '<td class="num">' + t.label + '</td>'
+      + '<td class="num">' + Math.round(t.tenpai*100) + '%</td>'
+      + '<td class="num" style="color:var(--muted)">' + t.why + '</td></tr>').join("");
+    parts.push('<div class="scroll"><table><thead><tr><th>對手</th><th>型態</th>'
+      + '<th>聽牌率</th><th>依據</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
+  }
+
+  // 每張牌的價格
+  if(threats.length && me.count >= 13){
+    const uniq = [];
+    for(let t = 0; t < 34; t++) if(me.c[t]) uniq.push(t);
+    const scored = uniq.map(t => {
+      let surv = 1;
+      const detail = [];
+      for(const th of threats){
+        const r = tileRisk(t, th, f, band, me.c);
+        surv *= (1 - r.pct/100);
+        detail.push(SEATNM[(th.seat - f.oya + 4) % 4] + " " + r.cls
+                    + (r.mod ? "(" + r.mod + ")" : "") + " " + r.pct.toFixed(2) + "%");
+      }
+      return {t, pct:(1 - surv)*100, detail:detail.join(" ／ ")};
+    }).sort((a,b) => a.pct - b.pct);
+
+    const budget = W * me.value / (avgL(threats) * K) * 100;
+    const affordable = scored.filter(x => x.pct <= budget);
+    const best = affordable.length ? affordable[affordable.length-1] : null;
+
+    parts.push('<div class="verdict">'
+      + '<div><div class="big">' + budget.toFixed(1) + '%</div>'
+      + '<div class="cap" style="margin-top:5px">容許放銃率 p*<br>'
+      + hd.nm + ' · 和了率 ' + (W*100).toFixed(1) + '%' + (hd.est[band] ? "（推估）" : "")
+      + ' · k=' + K.toFixed(2) + '</div></div>'
+      + '<div class="cap" style="flex:1;min-width:150px">'
+      + (best ? '<b style="color:var(--ink);font-size:14px">最遠可以切到 '
+          + '</b>' + tileHTML(best.t) : '<b style="color:var(--accent);font-size:14px">預算只夠切現物</b>')
+      + '</div></div>');
+
+    parts.push('<div class="hand" style="margin-bottom:12px">'
+      + scored.map(x => tileHTML(x.t, {
+          risk: x.pct, title: x.detail,
+          extra: (me.drawn !== null && Math.floor(me.drawn/4) === x.t) ? "drawn" : ""
+        })).join("") + '</div>');
+    parts.push('<p class="note">由安全到危險排序，數字是<b>被任何一家榮和</b>的機率（%）。'
+      + '藍框 = 剛摸到的那張。滑過去看每一家各自的分解。'
+      + (affordable.length < scored.length
+         ? ' 超過 ' + budget.toFixed(1) + '% 的牌，這手牌的價值買不起。' : ""));
+  }
+
+  // 立直判斷
+  if(me.sh === 0 && me.menzen && !f.riichi[hero]){
+    const g = me.good ? "good" : "bad";
+    const ev = RIICHI_EV[g][band], sig = RIICHI_SIG[g][band];
+    if(me.furiten){
+      parts.push('<div class="call stop"><div class="hd">振聽 → 不要立直</div>'
+        + '<div class="bd">振聽立直等於放棄榮和。牌譜裡振聽時的立直率只有 '
+        + '<b class="mono">37%</b>，是所有條件裡唯一大家真的會改變決定的一個。</div></div>');
+    } else {
+      parts.push('<div class="call go"><div class="hd">立直</div>'
+        + '<div class="bd">' + (me.good ? "好型" : "愚形") + '・' + TURN_NM[band]
+        + ' 的立直比ダマ平均多賺 <b class="mono">+' + ev.toLocaleString() + '</b> 點'
+        + (sig ? "（顯著）" : "（不顯著，但仍為正）") + '。'
+        + '機制是打點：立直和了時平均多 1,800–2,900 點。'
+        + (band >= 2 && !me.good ? ' 代價是放銃率 +5.6～8.1pp —— 這一格最貴，但期望值仍然是正的。' : "")
+        + '</div></div>');
+    }
+  }
+
+  $("advbody").innerHTML = parts.join("");
+}
+function avgL(threats){
+  if(!threats.length) return 6650;
+  return threats.reduce((a,t) => a + t.L, 0) / threats.length;
+}
+
+/* ---- 導覽 ---- */
+function gotoHand(hi){
+  const h = S.handIndex[hi];
+  if(h) { S.i = h.start; render(); }
+}
+function step(d){
+  S.i = Math.max(0, Math.min(S.frames.length-1, S.i + d));
+  render();
+}
+function nextDecision(){
+  for(let j = S.i + 1; j < S.frames.length; j++){
+    const f = S.frames[j];
+    if(f.kind === "draw" && f.actor === S.hero){ S.i = j; render(); return; }
+  }
+  S.i = S.frames.length - 1; render();
+}
+
+
+/* ================================================================
+   5. 錯誤報告 —— 掃過整份牌譜，只留下被標記的決策
+
+   標記的是「模型與你不同、而且差距大到值得看」的決策，不是「你打錯了」。
+   模型看得到的東西比你少（它不知道你在讀誰、也不會算手牌效率），所以這是
+   一張「回去看一眼」的清單，不是判決書。
+   ================================================================ */
+const CATS = {
+  genb:  {nm:"有安全牌還過押"},
+  push:  {nm:"過押（切了買不起的牌）"},
+  fold:  {nm:"過降（該押卻拆手）"},
+  riichi:{nm:"立直見送"}
+};
+const FLOOR = 200;   // 差距低於這個點數當雜訊，不列出來
+
+function auditLog(log){
+  const frames = log.frames, hero = log.hero;
+  const items = [];
+  const declared = {}, tenpaiDone = {};
+  let decisions = 0;
+
+  // 這一局他到底有沒有立直過（稍後才宣言的不算見送）
+  for(const f of frames){
+    if(f.kind === "discard" && f.actor === hero){
+      const p = f.ponds[hero][f.ponds[hero].length - 1];
+      if(p && p.riichi) declared[f.hi] = 1;
+    }
+  }
+
+  let df = -1;
+  for(let j = 0; j < frames.length; j++){
+    const g = frames[j];
+    // 決策發生在「摸完牌、還沒打出去」的那一刻，所以狀態要取最近一次自摸的
+    // frame（槓之後的嶺上牌也一樣）。
+    // 決策點 = 牌還在手上、還沒打出去的那一刻。那可能是自摸之後，也可能是
+    // 吃碰之後 —— 副露完照樣要打一張，而且那一張常常是整局最危險的。只認
+    // 自摸會把所有副露後的切牌整批漏掉。
+    if((g.kind === "draw" || g.kind === "call") && g.actor === hero){ df = j; continue; }
+    if(!(g.kind === "discard" && g.actor === hero)) continue;
+    const at = df; df = -1;
+    if(at < 0) continue;
+    const f = frames[at];
+    if(f.riichi[hero]) continue;                       // 立直後沒有選擇可評
+    const md = nMelds(f.melds[hero]);
+    const c14 = f.hands[hero];
+    if(c14.reduce((a, b) => a + b, 0) + 3*md !== 14) continue;
+    const t34 = Math.floor(g.tile / 4);
+    if(!c14[t34]) continue;
+    decisions++;
+
+    const me = myState(f, hero, "auto");
+    const band = turnBand(Math.max(1, f.ndisc[hero] + 1));
+    const threats = threatsOf(f, hero).filter(x => x.live);
+    const hd = HAND[me.cls], W = hd.w[band], K = hd.k[band];
+    const seat = th => SEATNM[(th.seat - f.oya + 4) % 4] + "家";
+    const who = threats.map(th => seat(th) + th.label).join("、");
+    const base = {log, at, hi:f.hi, kyoku:f.kyoku, honba:f.honba,
+                  turn:f.ndisc[hero] + 1, band};
+
+    if(threats.length){
+      const L = avgL(threats);
+      const budget = W * me.value / (L * K) * 100;
+      const riskOf = t => {
+        let surv = 1;
+        for(const th of threats) surv *= (1 - tileRisk(t, th, f, band, c14).pct / 100);
+        return (1 - surv) * 100;
+      };
+      const pAct = riskOf(t34);
+      let pMin = Infinity, tMin = -1, tBest = -1, pBest = -1;
+      for(let t = 0; t < 34; t++){
+        if(!c14[t]) continue;
+        const p = riskOf(t);
+        if(p < pMin){ pMin = p; tMin = t; }
+        if(p <= budget && p > pBest){ pBest = p; tBest = t; }
+      }
+      // 過押：切了超出預算的牌，而且手上還有留在預算內的選擇
+      if(pAct > budget && pMin <= budget){
+        const sev = (pAct - budget) / 100 * L;
+        if(sev >= FLOOR) items.push(Object.assign({}, base, {
+          cat: pMin <= 0.005 ? "genb" : "push", sev,
+          tile:t34, alt: tBest >= 0 ? tBest : tMin,
+          pAct, budget, pAlt: tBest >= 0 ? pBest : pMin,
+          hand:hd.nm, val:me.value, who
+        }));
+      }
+      // 過降：拆了手，但這手牌的打點高於損益平衡點
+      const b = bestShape(c14, md, f.seen);
+      const after = c14.slice(); after[t34]--;
+      if(shanten(after, md) > b.sh && b.sh <= 2){
+        const vc = b.sh === 0 ? (b.good ? "good" : "bad") : b.sh === 1 ? "s1" : "s2";
+        const vs = VSTAR[vc][band];
+        if(me.value > vs){
+          const sev = HAND[vc].w[band] * (me.value - vs);
+          if(sev >= FLOOR) items.push(Object.assign({}, base, {
+            cat:"fold", sev, tile:t34, alt:b.t,
+            hand:HAND[vc].nm,
+            val:me.value, vstar:vs, est:VSTAR_EST[vc][band], who
+          }));
+        }
+      }
+    }
+
+    // 立直見送：每一局只看第一個門前聽牌節點（與 Q 組的決策節點同一個定義）
+    if(me.menzen && !declared[f.hi] && !tenpaiDone[f.hi]){
+      const after = c14.slice(); after[t34]--;
+      if(shanten(after, md) === 0){
+        tenpaiDone[f.hi] = 1;
+        const wl = waits(after, md);
+        const fur = wl.some(t => f.ponds[hero].some(x => x.t34 === t));
+        let wn = 0;
+        for(const t of wl) wn += Math.max(0, 4 - after[t] - f.seen[t]);
+        const sp = (wl.length >= 3 || (wl.length === 2 && wn >= 6)) ? "good" : "bad";
+        if(!fur) items.push(Object.assign({}, base, {
+          cat:"riichi", sev:RIICHI_EV[sp][band], tile:t34, alt:-1,
+          shape: sp === "good" ? "好型" : "愚形", wl, sig:RIICHI_SIG[sp][band]
+        }));
+      }
+    }
+  }
+  return {items, decisions};
+}
+
+function buildReport(){
+  let items = [], decisions = 0;
+  for(const log of S.logs){
+    const r = auditLog(log);
+    items = items.concat(r.items);
+    decisions += r.decisions;
+  }
+  items.sort((a, b) => b.sev - a.sev);
+  S.items = items;
+  S.decisions = decisions;
+}
+
+function mini(t){ return '<span class="mini">' + tileHTML(t) + '</span>'; }
+
+function mkRow(x, i){
+  const place = KYOKUNM[x.kyoku] + (x.honba ? " " + x.honba + "本" : "");
+  let body;
+  if(x.cat === "riichi"){
+    body = '<span class="tag riichi">立直見送</span>門前聽牌・' + x.shape + '（待 '
+      + x.wl.map(t => mini(t)).join("") + '）整局都沒有宣言。'
+      + '這一格的立直比ダマ平均多賺 ' + Math.round(x.sev).toLocaleString() + ' 點'
+      + (x.sig ? "（顯著）" : "（不顯著，但仍為正）") + '。';
+  } else if(x.cat === "fold"){
+    body = '<span class="tag fold">過降</span>切 ' + mini(x.tile) + ' 把手拆了。'
+      + x.hand + '、估 ' + x.val.toLocaleString() + ' 點，高於這一格的損益平衡點 '
+      + x.vstar.toLocaleString() + ' 點' + (x.est ? "（外推值）" : "")
+      + ' —— 這手牌本來付得起。留手的話該切 ' + mini(x.alt) + '。對手：' + x.who + '。';
+  } else {
+    body = '<span class="tag ' + x.cat + '">'
+      + (x.cat === "genb" ? "有安全牌還過押" : "過押") + '</span>切 ' + mini(x.tile)
+      + ' 的放銃率是 ' + x.pAct.toFixed(1) + '%，但 ' + x.hand + '、估 '
+      + x.val.toLocaleString() + ' 點只買得起 ' + x.budget.toFixed(1) + '%。'
+      + '這一巡可以切到 ' + mini(x.alt) + '（' + x.pAlt.toFixed(1) + '%）。對手：' + x.who + '。';
+  }
+  return '<button class="mk" data-i="' + i + '">'
+    + '<span class="where"><b>' + place + '</b>第 ' + x.turn + ' 巡<br>'
+    + TURN_NM[x.band] + '</span>'
+    + '<span class="what">' + body + '</span>'
+    + '<span class="cost">−' + Math.round(x.sev).toLocaleString() + '</span></button>';
+}
+
+function renderReport(){
+  const items = S.items, n = S.logs.length;
+  const total = items.reduce((a, x) => a + x.sev, 0);
+  const byCat = {};
+  for(const k in CATS) byCat[k] = {n:0, p:0};
+  for(const x of items){ byCat[x.cat].n++; byCat[x.cat].p += x.sev; }
+  const parts = [];
+
+  parts.push('<div class="panel"><h2>這批牌譜</h2>'
+    + '<div class="sub">' + n + ' 場 · ' + S.decisions + ' 個我的切牌決策 · 標記 '
+    + items.length + ' 個</div>'
+    + '<div class="scoreline">'
+    + '<div><div class="big">' + Math.round(total).toLocaleString() + '</div>'
+    + '<div class="cap" style="margin-top:5px">估計代價（點）<br>每場 '
+    + Math.round(total / Math.max(1, n)).toLocaleString() + ' 點</div></div>'
+    + '<div class="cap" style="flex:1;min-width:190px"><b>'
+    + (S.decisions ? (100 * items.length / S.decisions).toFixed(1) + "% 的決策被標記"
+                   : "沒有可評的決策")
+    + '</b>只列出模型與你不同、且差距超過 ' + FLOOR + ' 點的決策。'
+    + '這是「回去看一眼」的清單，不是判決書 —— 模型不會算手牌效率，也不知道你在讀誰。</div>'
+    + '</div>'
+    + '<div class="cats">'
+    + Object.keys(CATS).map(k =>
+        '<div class="cat' + (byCat[k].n ? "" : " z") + '"><span class="nm">'
+        + CATS[k].nm + '</span><span class="ct">' + byCat[k].n + ' 次</span>'
+        + '<span class="pt">' + Math.round(byCat[k].p).toLocaleString() + ' 點</span></div>'
+      ).join("")
+    + '</div>'
+    + danBlock(byCat.genb.n, n)
+    + '<p class="filelist">' + S.logs.map((l, i) =>
+        (i === S.cur ? "▸ " : "　") + l.name).join("<br>") + '</p></div>');
+
+  if(!items.length){
+    parts.push('<div class="clean"><b>沒有被標記的決策</b>'
+      + '模型在每一個決策上都同意你的選擇，或者差距小於 ' + FLOOR + ' 點。</div>');
+  } else {
+    parts.push('<div class="panel"><h2>依代價排序</h2>'
+      + '<div class="sub">點任何一列，跳到那一巡逐步看</div>'
+      + '<div class="mistakes">'
+      + items.slice(0, 40).map((x, i) => mkRow(x, i)).join("") + '</div>'
+      + (items.length > 40
+         ? '<p class="note">還有 ' + (items.length - 40) + ' 個較小的標記沒有列出。</p>'
+         : "") + '</div>');
+  }
+  $("report").innerHTML = parts.join("");
+  document.querySelectorAll(".mk").forEach(el => {
+    el.onclick = () => openItem(parseInt(el.dataset.i, 10));
+  });
+}
+
+/* 粗估段位。刻意把區間算得寬 —— sd 裡含了「同段位不同人之間的真實差異」，
+   而且 715 場才夠 ±1 段，所以在幾十場的規模上這一定是很粗的估計。與其給一個
+   看起來很準的數字，不如把它有多不準一起講出來。 */
+function danBlock(genb, games){
+  if(!games || !S.decisions) return "";
+  const rate = 100 * genb / S.decisions;
+  const est = (rate - DAN_FIT.intercept) / DAN_FIT.slope;
+  const half = 1.96 * (DAN_FIT.sd / Math.sqrt(games)) / Math.abs(DAN_FIT.slope);
+  const need = t => Math.ceil(Math.pow(DAN_FIT.sd / (Math.abs(DAN_FIT.slope)*t/1.96), 2));
+  const wide = half > 2.5;
+  return '<div style="border-top:1px solid var(--rule);margin-top:16px;padding-top:14px">'
+    + '<div class="scoreline">'
+    + '<div><div class="big">' + rate.toFixed(2) + '</div>'
+    + '<div class="cap" style="margin-top:5px">有安全牌還過押<br>每 100 決策</div></div>'
+    + '<div class="cap" style="flex:1;min-width:220px">'
+    + '<b>粗估 ' + danName(est) + '</b>'
+    + '95% 區間 ' + danName(est - half) + '〜' + danName(est + half)
+    + '（' + games + ' 場）。'
+    + (wide ? '這個區間寬到幾乎沒有資訊 —— ' : '')
+    + '要縮到 ±2 段需要約 ' + need(2) + ' 場，±1 段要 ' + need(1) + ' 場。'
+    + '</div></div>'
+    + '<p class="note" style="margin-top:8px">只用「有安全牌還過押」這一類：'
+    + '它是四類裡唯一隨段位單調下降的（三段以下 0.28 → 十段 0.07），'
+    + '在鳳凰卓內部也成立。過降與立直見送佔了八成的標記，但在三段和九段身上一樣多，'
+    + '拿來估段位只是雜訊。</p></div>';
+}
+
+function showTab(which){
+  const rep = which === "report";
+  $("report").classList.toggle("hidden", !rep);
+  $("app").classList.toggle("hidden", rep);
+  $("tab-report").classList.toggle("on", rep);
+  $("tab-step").classList.toggle("on", !rep);
+}
+
+function openItem(i){
+  const x = S.items[i];
+  const li = S.logs.indexOf(x.log);
+  if(li >= 0 && li !== S.cur) activate(li);
+  S.i = x.at;
+  $("sel-hand").value = String(x.hi);
+  showTab("step");
+  render();
+}
+
+/* ---- 載入（可以一次吃很多場）---- */
+function addLog(xml, name){
+  const ev = parseEvents(xml);
+  if(!ev.some(e => e.name === "INIT"))
+    throw new Error("找不到 <INIT>");
+  const built = buildFrames(ev);
+  const m = /tw=(\d)/.exec(name);
+  S.logs.push({name, frames:built.frames, handIndex:built.handIndex,
+               hero: m ? parseInt(m[1], 10) : 0});
+}
+
+function activate(idx){
+  if(idx < 0 || idx >= S.logs.length) return;
+  S.cur = idx;
+  const l = S.logs[idx];
+  S.frames = l.frames; S.handIndex = l.handIndex; S.hero = l.hero; S.name = l.name;
+  $("sel-hero").value = String(S.hero);
+  $("sel-hand").innerHTML = S.handIndex.map((h, i) =>
+    '<option value="' + i + '">' + KYOKUNM[h.kyoku] + (h.honba ? " " + h.honba + "本場" : "")
+    + '</option>').join("");
+  S.i = 0;
+}
+
+function finishLoad(){
+  if(!S.logs.length) return;
+  activate(S.logs.length - 1);
+  buildReport();
+  $("loader").classList.add("hidden");
+  $("tabs").classList.remove("hidden");
+  $("loginfo").textContent = S.logs.length + " 場已載入";
+  showTab("report");
+  renderReport();
+  nextDecision();
+}
+
+function readFiles(list){
+  const files = Array.from(list || []);
+  if(!files.length) return;
+  $("err").classList.add("hidden");
+  const errs = [];
+  let pending = files.length;
+  const fail = msg => {
+    const e = $("err"); e.textContent = msg; e.classList.remove("hidden");
+    $("loader").classList.remove("hidden");
+  };
+  const done = () => {
+    if(--pending > 0) return;
+    if(S.logs.length) finishLoad();
+    if(errs.length) fail(errs.length + " 個檔案讀不進來：" + errs.join("、"));
+  };
+  for(const file of files){
+    const take = xml => {
+      try { addLog(xml, file.name); }
+      catch(e){ errs.push(file.name + "（不像天鳳牌譜）"); }
+      done();
+    };
+    file.arrayBuffer().then(buf => {
+      const u8 = new Uint8Array(buf);
+      if(u8[0] === 0x1f && u8[1] === 0x8b){
+        if(typeof DecompressionStream === "undefined"){
+          errs.push(file.name + "（這個瀏覽器不支援 gzip 解壓，請改用 Chrome / Edge / 新版 Firefox）");
+          return done();
+        }
+        const ds = new DecompressionStream("gzip");
+        new Response(new Blob([u8]).stream().pipeThrough(ds)).text().then(take)
+          .catch(() => { errs.push(file.name + "（gzip 解壓失敗）"); done(); });
+      } else {
+        take(new TextDecoder("utf-8").decode(u8));
+      }
+    }).catch(() => { errs.push(file.name); done(); });
+  }
+}
+
+$("pick").onclick = () => $("file").click();
+$("more").onclick = () => $("file").click();
+$("file").onchange = e => { readFiles(e.target.files); e.target.value = ""; };
+$("tab-report").onclick = () => { renderReport(); showTab("report"); };
+$("tab-step").onclick = () => { showTab("step"); render(); };
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("nextdec").onclick = nextDecision;
+$("sel-hand").onchange = e => gotoHand(+e.target.value);
+$("sel-hero").onchange = e => {
+  S.hero = +e.target.value;
+  if(S.logs[S.cur]) S.logs[S.cur].hero = S.hero;
+  buildReport(); renderReport(); render();
+};
+$("sel-val").onchange = e => { S.val = e.target.value; render(); };
+$("blind").onchange = e => { S.blind = e.target.checked; render(); };
+document.addEventListener("keydown", e => {
+  if($("app").classList.contains("hidden")) return;
+  if(e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if(e.key === "ArrowLeft"){ step(-1); e.preventDefault(); }
+  if(e.key === "ArrowRight"){ step(1); e.preventDefault(); }
+  if(e.key === " "){ nextDecision(); e.preventDefault(); }
+  if(e.key === "Escape"){ renderReport(); showTab("report"); e.preventDefault(); }
+});
+const ld = $("loader");
+["dragenter","dragover"].forEach(k => ld.addEventListener(k, e => {
+  e.preventDefault(); ld.classList.add("drag"); }));
+["dragleave","drop"].forEach(k => ld.addEventListener(k, e => {
+  e.preventDefault(); ld.classList.remove("drag"); }));
+ld.addEventListener("drop", e => { readFiles(e.dataTransfer.files); });
+
+/* 範例：一局手寫的牌譜片段，讓頁面一打開就是可操作的狀態 */
+$("demo").onclick = () => {
+  S.logs = [];
+  try { addLog(DEMO, "demo&tw=0.mjlog"); finishLoad(); }
+  catch(e){ const el = $("err"); el.textContent = e.message; el.classList.remove("hidden"); }
+};
+const DEMO = '<mjloggm ver="2.3"><GO type="169"/><UN n0="A" n1="B" n2="C" n3="D"/>'
++ '<TAIKYOKU oya="0"/>'
++ '<INIT seed="0,0,0,3,2,108" ten="250,250,250,250" oya="0"'
++ ' hai0="0,4,12,36,40,44,72,76,80,108,112,124,128"'
++ ' hai1="8,16,20,48,52,56,84,88,92,116,120,132,1"'
++ ' hai2="24,28,32,60,64,68,96,100,104,5,9,13,17"'
++ ' hai3="21,25,29,33,37,41,45,49,53,57,61,65,69"/>'
++ '<T89/><D124/><U93/><E132/><V101/><F17/><W73/><G69/>'
++ '<T97/><D128/><U105/><E120/><V109/><F13/><W77/><G65/>'
++ '<T113/><D112/><U117/><E116/><V121/><F9/><W81/><G61/>'
++ '<T125/><D108/><U129/><E1/><V133/><F5/><W85/><G57/>'
++ '<T2/><D89/><REACH who="1" step="1"/><U6/><E129/><REACH who="1" step="2" ten="250,240,250,250"/>'
++ '<V10/><F133/><W14/><G53/>'
++ '<T18/><D97/><U22/><E6/><V26/><F10/><W30/><G49/>'
++ '<T34/><D113/><U38/><E22/><V42/><F26/><W46/><G45/>'
++ '<T50/><D125/><U54/><E38/><V58/><F42/><W62/><G41/>'
++ '<RYUUKYOKU ba="0,0" sc="250,0,240,0,250,0,250,0"/></mjloggm>';
+</script>

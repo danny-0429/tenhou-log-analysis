@@ -1,0 +1,823 @@
+<title>樣本玩家攻防手帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --paper:#EFEFEA; --surface:#FAFAF8; --sunk:#E6E7E0;
+  --ink:#15171B; --body:#33363C; --muted:#6D7178; --faint:#9AA0A6;
+  --rule:#D5D6CE; --hair:#E2E3DB;
+  --accent:#A8221F; --accent-soft:#F2E0DC;
+  --safe:#1E7A55; --calm:#2E4272; --calm-soft:#E2E6F0;
+  --c1:#1E7A55; --c2:#5C8A33; --c3:#A8892A; --c4:#C4762A; --c5:#C1502A; --c6:#A8221F;
+  --t0:#EAF1EC; --t1:#F2F0E2; --t2:#F7EADD; --t3:#F6E0D8; --t4:#F0D2CE;
+  --shadow:0 1px 2px rgba(21,23,27,.05), 0 8px 24px -12px rgba(21,23,27,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131519; --surface:#1B1E23; --sunk:#101216;
+    --ink:#EDEDE6; --body:#C3C6CC; --muted:#8B9098; --faint:#666B73;
+    --rule:#2C3037; --hair:#23262C;
+    --accent:#E5675C; --accent-soft:#33201E;
+    --safe:#4FBE8E; --calm:#8AA4E4; --calm-soft:#1D2331;
+    --c1:#4FBE8E; --c2:#9EC85F; --c3:#D9B64A; --c4:#E39A52; --c5:#E5764C; --c6:#E85B52;
+    --t0:#16241D; --t1:#232014; --t2:#2A1E14; --t3:#2E1A16; --t4:#3A1B18;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131519; --surface:#1B1E23; --sunk:#101216;
+  --ink:#EDEDE6; --body:#C3C6CC; --muted:#8B9098; --faint:#666B73;
+  --rule:#2C3037; --hair:#23262C;
+  --accent:#E5675C; --accent-soft:#33201E;
+  --safe:#4FBE8E; --calm:#8AA4E4; --calm-soft:#1D2331;
+  --c1:#4FBE8E; --c2:#9EC85F; --c3:#D9B64A; --c4:#E39A52; --c5:#E5764C; --c6:#E85B52;
+  --t0:#16241D; --t1:#232014; --t2:#2A1E14; --t3:#2E1A16; --t4:#3A1B18;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--body);
+  font-family:"Noto Sans TC","Hiragino Sans","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:15px; line-height:1.75; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 28px 96px}
+.measure{max-width:60ch}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif; color:var(--ink); text-wrap:balance; margin:0}
+b,strong{color:var(--ink); font-weight:700}
+a{color:var(--accent)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--accent); font-weight:600;
+}
+
+/* ---------- masthead ---------- */
+header.mast{border-bottom:2px solid var(--ink); padding:56px 0 26px; margin-bottom:8px}
+header.mast h1{
+  font-size:clamp(40px,7vw,68px); font-weight:900; line-height:1.02;
+  letter-spacing:.02em; margin:12px 0 14px;
+}
+header.mast h1 .sub{display:block; font-size:.34em; font-weight:500; letter-spacing:.24em; color:var(--muted); margin-top:16px}
+header.mast p{margin:0; color:var(--muted); max-width:56ch}
+.stats{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr));
+  gap:1px; background:var(--rule); border:1px solid var(--rule);
+  margin:34px 0 0;
+}
+.stats div{background:var(--paper); padding:12px 14px}
+.stats .n{display:block; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;
+  font-size:21px; font-weight:600; color:var(--ink); line-height:1.2}
+.stats .k{display:block; font-size:11.5px; color:var(--muted); letter-spacing:.06em; margin-top:3px}
+
+/* ---------- sections ---------- */
+section{padding-top:64px}
+.shead{display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--rule); padding-bottom:10px; margin-bottom:26px; flex-wrap:wrap}
+.shead h2{font-size:27px; font-weight:700; letter-spacing:.01em}
+.shead .tag{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.12em; color:var(--faint); margin-left:auto}
+p{margin:0 0 16px}
+.lede{font-size:16.5px; color:var(--ink); font-weight:500}
+.note{font-size:13.5px; color:var(--muted); line-height:1.7}
+.note b{color:var(--body)}
+
+/* ---------- rule steps ---------- */
+.steps{display:grid; gap:0; border-top:1px solid var(--rule); margin:0 0 30px}
+.step{display:grid; grid-template-columns:44px 1fr; gap:20px; padding:20px 0; border-bottom:1px solid var(--rule); align-items:start}
+.step .idx{font-family:"IBM Plex Mono",monospace; font-size:13px; font-weight:600; color:var(--accent); padding-top:4px; letter-spacing:.08em}
+.step h3{font-size:17px; font-weight:700; margin-bottom:6px}
+.step p{margin:0; font-size:14.5px}
+.formula{
+  font-family:"IBM Plex Mono",monospace; font-size:14px; font-variant-numeric:tabular-nums;
+  background:var(--sunk); color:var(--ink); padding:9px 13px; display:inline-block;
+  margin:9px 0 4px; border-left:3px solid var(--accent); line-height:1.6;
+}
+
+/* ---------- tables ---------- */
+.scroll{overflow-x:auto; margin:0 0 12px; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; min-width:520px; font-size:13.5px}
+th,td{padding:8px 12px; text-align:right; border-bottom:1px solid var(--hair); white-space:nowrap}
+th{
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+  border-bottom:1px solid var(--rule); vertical-align:bottom;
+}
+th:first-child,td:first-child{text-align:left; white-space:nowrap}
+td.num{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; color:var(--ink)}
+tbody tr:last-child td{border-bottom:1px solid var(--rule)}
+td.lbl{color:var(--ink); font-weight:500}
+.d0{background:var(--t0)} .d1{background:var(--t1)} .d2{background:var(--t2)}
+.d3{background:var(--t3)} .d4{background:var(--t4)}
+.safe{color:var(--safe); font-weight:600}
+.dang{color:var(--accent); font-weight:600}
+caption{caption-side:bottom; text-align:left; font-size:12.5px; color:var(--muted); padding-top:10px; white-space:normal}
+
+/* ---------- panels ---------- */
+.panel{background:var(--surface); border:1px solid var(--rule); box-shadow:var(--shadow); padding:24px 26px; margin:0 0 14px}
+.chartwrap{overflow-x:auto}
+svg.chart{display:block; width:100%; min-width:600px; height:auto}
+.chart .grid{stroke:var(--hair); stroke-width:1}
+.chart .axis{stroke:var(--rule); stroke-width:1}
+.chart text{font-family:"IBM Plex Mono",monospace; font-size:11px; fill:var(--muted)}
+.chart .ser{fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+.chart .lab{font-size:11.5px; font-weight:500}
+
+/* ---------- calculator ---------- */
+.calc{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:18px; margin-bottom:22px}
+.fld{display:flex; flex-direction:column; gap:6px}
+.fld label{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.fld select{
+  font-family:inherit; font-size:14.5px; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-bottom:2px solid var(--calm);
+  padding:8px 10px; border-radius:0; appearance:none; cursor:pointer; width:100%;
+}
+.fld select:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.verdict{display:flex; gap:22px; align-items:baseline; flex-wrap:wrap; border-top:1px solid var(--rule); padding-top:20px; margin-bottom:18px}
+.verdict .big{font-family:"IBM Plex Mono",monospace; font-size:34px; font-weight:600; color:var(--ink); line-height:1;
+  font-variant-numeric:tabular-nums}
+.verdict .cap{font-size:12.5px; color:var(--muted); line-height:1.5}
+.verdict .cap b{display:block; color:var(--ink); font-size:15px; font-weight:700}
+.ladder{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule)}
+.rung{display:grid; grid-template-columns:1fr auto auto; gap:14px; align-items:center;
+  background:var(--surface); padding:9px 14px; font-size:13.5px}
+.rung.ok{background:var(--t0)}
+.rung .nm{color:var(--ink); font-weight:500}
+.rung .pc,.rung .rq{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted)}
+.rung.ok .rq{color:var(--safe); font-weight:600}
+.rung.no .rq{color:var(--faint)}
+.rung .mark{width:14px; display:inline-block; text-align:center; color:var(--faint)}
+.rung.ok .mark{color:var(--safe)}
+
+/* ---------- traps ---------- */
+.traps{border-top:1px solid var(--rule)}
+.trap{padding:20px 0 20px 20px; border-bottom:1px solid var(--rule); border-left:3px solid var(--accent); padding-left:20px}
+.trap h3{font-size:16.5px; margin-bottom:6px}
+.trap p{margin:0; font-size:14.5px}
+.trap p + p{margin-top:8px}
+
+/* ---------- verdict pills ---------- */
+.pill{display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.08em;
+  padding:2px 7px; border:1px solid currentColor; color:var(--muted); vertical-align:1px}
+.pill.y{color:var(--safe)} .pill.n{color:var(--accent)} .pill.z{color:var(--faint)}
+
+footer{margin-top:80px; border-top:2px solid var(--ink); padding-top:22px; font-size:13px; color:var(--muted)}
+footer h3{font-size:14px; margin-bottom:10px; color:var(--ink)}
+footer ul{margin:0 0 18px; padding-left:20px}
+footer li{margin-bottom:5px}
+code{font-family:"IBM Plex Mono",monospace; font-size:.92em; background:var(--sunk); padding:1px 5px; color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+  .rung{transition:background .15s ease}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px 72px}
+  .step{grid-template-columns:1fr; gap:6px}
+  .step .idx{padding-top:0}
+}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">1,696 場半莊 · 天鳳鳳凰卓 83.5% · 2023.07 – 2024.11</div>
+  <h1>攻防手帳<span class="sub">樣本玩家 牌譜統計</span></h1>
+  <p class="measure">從自己的 1,696 份牌譜裡算出來的放銃價目表、打點門檻與讀牌訊號。
+  每一格都是實測，不是推導；每一個已知的統計陷阱都寫在最後一節。</p>
+  <div class="stats">
+    <div><span class="n">17,890</span><span class="k">局</span></div>
+    <div><span class="n">856,934</span><span class="k">次切牌</span></div>
+    <div><span class="n">13,166</span><span class="k">個立直</span></div>
+    <div><span class="n">36,145</span><span class="k">次副露</span></div>
+    <div><span class="n">30,191</span><span class="k">個防守決策</span></div>
+    <div><span class="n">18,643</span><span class="k">個立直判斷</span></div>
+    <div><span class="n">9,025</span><span class="k">次放銃</span></div>
+  </div>
+</header>
+
+<section id="who">
+  <div class="shead"><h2>先看放銃都放給了誰</h2><span class="tag">M2</span></div>
+  <p class="measure lede">將近一半的放銃是給副露家的 —— 比立直還多。但副露在傳統教學裡幾乎沒有危險度模型，
+  這是這份手帳補上的最大一塊。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>和了型態</th><th>放銃次數</th><th>佔比</th><th>平均打點</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">副露</td><td class="num">4,474</td><td class="num dang">49.6%</td><td class="num">4,002</td></tr>
+      <tr><td class="lbl">立直</td><td class="num">3,198</td><td class="num">35.4%</td><td class="num">6,575</td></tr>
+      <tr><td class="lbl">默聽（門前無立直）</td><td class="num">1,353</td><td class="num">15.0%</td><td class="num">5,332</td></tr>
+    </tbody>
+    <caption>副露放銃多但便宜，立直放銃少但貴 —— 兩者的期望失点其實相當接近。</caption>
+  </table>
+  </div>
+</section>
+
+<section id="rule">
+  <div class="shead"><h2>整份手帳可以壓成三行</h2><span class="tag">P3</span></div>
+  <p class="measure">下面所有的表都是這三行的展開。桌上真的只記得住三個數字的話，記這三行。</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="idx">01</div>
+      <div>
+        <h3>價格：這一張牌的成本</h3>
+        <div class="formula">無筋放銃率 ≈ 他聽牌的機率 × 5%　（立直例外，算 9%）</div>
+        <p>聽牌率速記：<b class="mono">立直 100 ／ 3副露 80 ／ 2副露 50 ／ 1副露 25</b>。
+        現物是 0，字牌和筋都落在 1–3% 之間。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="idx">02</div>
+      <div>
+        <h3>預算：這一手牌買得起多少風險</h3>
+        <div class="formula">預算 ≈ 和了率 × 打點 ÷ 10000</div>
+        <p>和了率速記：<b class="mono">好型聽牌 30 ／ 愚形聽牌 25 ／ 一向聽 18 ／ 二向聽 10</b>（％，終盤打七折）。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="idx">03</div>
+      <div>
+        <h3>比大小</h3>
+        <p>預算 ≥ 價格就推。<br>
+        例：一向聽 5200 點、8 巡 → 預算 = 0.18 × 5200 ÷ 10000 = <b class="mono">9.4%</b>。
+        對立直切無筋是 9.1% —— 剛好可推；對 2 副露只要 2.8%，隨便推。</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="measure">這條規則不是猜的，它對五種威脅都對得上。誤差全部在 0.5 個百分點以內：</p>
+  <div class="scroll">
+  <table style="min-width:460px">
+    <thead><tr><th>對手</th><th>聽牌率</th><th>無筋實測</th><th>規則預測</th><th>誤差</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">立直</td><td class="num">100%</td><td class="num">9.13%</td><td class="num">9.00%</td><td class="num">+0.13</td></tr>
+      <tr><td class="lbl">默聽（確定存在）</td><td class="num">100%</td><td class="num">5.09%</td><td class="num">5.00%</td><td class="num">+0.09</td></tr>
+      <tr><td class="lbl">3 副露</td><td class="num">82%</td><td class="num">3.75%</td><td class="num">4.10%</td><td class="num">−0.36</td></tr>
+      <tr><td class="lbl">2 副露</td><td class="num">51%</td><td class="num">2.83%</td><td class="num">2.57%</td><td class="num">+0.26</td></tr>
+      <tr><td class="lbl">1 副露</td><td class="num">24%</td><td class="num">1.35%</td><td class="num">1.18%</td><td class="num">+0.18</td></tr>
+    </tbody>
+    <caption>立直的無筋幾乎是別人的兩倍：門前手待牌普遍較寬，而且宣言後不能再換牌。</caption>
+  </table>
+  </div>
+</section>
+
+<section id="price">
+  <div class="shead"><h2>價目表</h2><span class="tag">P2 · L1 · M3 · N1</span></div>
+  <p class="measure lede">每一格 = 對<b>那一位對手</b>切這種牌、被他榮和的機率。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>牌</th><th>對立直</th><th>對默聽<br><span style="text-transform:none;letter-spacing:0">確定存在時</span></th><th>對 3 副露</th><th>對 2 副露</th><th>對 1 副露</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">現物</td><td class="num d0 safe">0.00</td><td class="num d0 safe">0.00</td><td class="num d0 safe">0.00</td><td class="num d0 safe">0.00</td><td class="num d0 safe">0.00</td></tr>
+      <tr><td class="lbl">字牌</td><td class="num d1">1.52</td><td class="num d0">0.85</td><td class="num d2">2.00</td><td class="num d0">0.80</td><td class="num d0">0.33</td></tr>
+      <tr><td class="lbl">筋</td><td class="num d2">2.97</td><td class="num d2">2.12</td><td class="num d1">1.34</td><td class="num d1">1.10</td><td class="num d0">0.75</td></tr>
+      <tr><td class="lbl">片筋</td><td class="num d4">8.84</td><td class="num" style="color:var(--faint)">未分開</td><td class="num" style="color:var(--faint)">—</td><td class="num" style="color:var(--faint)">—</td><td class="num" style="color:var(--faint)">—</td></tr>
+      <tr><td class="lbl">無筋</td><td class="num d4 dang">9.13</td><td class="num d3">5.09</td><td class="num d2">3.75</td><td class="num d2">2.83</td><td class="num d1">1.35</td></tr>
+      <tr><td class="lbl" style="color:var(--muted)">他其實聽牌的機率</td><td class="num">100%</td><td class="num">100%</td><td class="num">82%</td><td class="num">51%</td><td class="num">24%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="measure note"><b>注意 3 副露那一欄</b>：字牌 2.00% 比筋 1.34% 還危險，順序跟對立直是<b>反的</b>。
+  三副露幾乎一定有役牌或染手，字牌不再是逃生口。這是全表唯一一處反轉。</p>
+  <p class="measure note"><b>現物 0.00% 是驗算，不是結果。</b>立直家對自己河裡的牌永久振聽，所以這一格必須剛好是零 ——
+  它是安全牌集合算對的證明。但<b>默聽家只對自己河裡的牌振聽</b>：這一巡通過的牌，下一巡又活過來了，
+  對默聽的「現物」比對立直脆弱得多。</p>
+</section>
+
+<section id="curve">
+  <div class="shead"><h2>同一種牌，愈晚愈毒</h2><span class="tag">L2 · O2</span></div>
+  <p class="measure">筋幾乎是一條平線（3.1 → 3.2%），無筋中張卻從 9.4% 漲到 18.8% —— 快兩倍。
+  <b>終盤真正變的是無筋，不是筋。</b></p>
+
+  <div class="panel chartwrap">
+    <svg class="chart" viewBox="0 0 720 366" role="img" aria-label="各類牌對立直家的放銃率隨巡目變化">
+      <g class="grid">
+        <line x1="64" y1="320" x2="560" y2="320"/><line x1="64" y1="246" x2="560" y2="246"/>
+        <line x1="64" y1="172" x2="560" y2="172"/><line x1="64" y1="98" x2="560" y2="98"/>
+        <line x1="64" y1="24" x2="560" y2="24"/>
+      </g>
+      <g text-anchor="end">
+        <text x="52" y="324">0%</text><text x="52" y="250">5%</text><text x="52" y="176">10%</text>
+        <text x="52" y="102">15%</text><text x="52" y="28">20%</text>
+      </g>
+      <line class="axis" x1="64" y1="24" x2="64" y2="320"/>
+      <g text-anchor="middle">
+        <text x="64" y="342">1–6巡</text><text x="229" y="342">7–9巡</text>
+        <text x="395" y="342">10–12巡</text><text x="560" y="342">13巡+</text>
+      </g>
+
+      <polyline class="ser" stroke="var(--c1)" points="64,297.1 229,295.4 395,302.2 560,294.4"/>
+      <polyline class="ser" stroke="var(--c2)" points="64,274.0 229,283.0 395,275.9 560,272.9"/>
+      <polyline class="ser" stroke="var(--c3)" points="64,245.9 229,234.2 395,224.0 560,182.2"/>
+      <polyline class="ser" stroke="var(--c4)" points="64,235.5 229,199.7 395,203.4 560,165.5"/>
+      <polyline class="ser" stroke="var(--c5)" points="64,195.1 229,215.4 395,161.1 560,142.5"/>
+      <polyline class="ser" stroke="var(--c6)" stroke-width="2.6" points="64,181.5 229,128.8 395,114.3 560,42.5"/>
+
+      <g fill="var(--c1)"><circle cx="64" cy="297.1" r="2.6"/><circle cx="229" cy="295.4" r="2.6"/><circle cx="395" cy="302.2" r="2.6"/><circle cx="560" cy="294.4" r="2.6"/></g>
+      <g fill="var(--c2)"><circle cx="64" cy="274.0" r="2.6"/><circle cx="229" cy="283.0" r="2.6"/><circle cx="395" cy="275.9" r="2.6"/><circle cx="560" cy="272.9" r="2.6"/></g>
+      <g fill="var(--c3)"><circle cx="64" cy="245.9" r="2.6"/><circle cx="229" cy="234.2" r="2.6"/><circle cx="395" cy="224.0" r="2.6"/><circle cx="560" cy="182.2" r="2.6"/></g>
+      <g fill="var(--c4)"><circle cx="64" cy="235.5" r="2.6"/><circle cx="229" cy="199.7" r="2.6"/><circle cx="395" cy="203.4" r="2.6"/><circle cx="560" cy="165.5" r="2.6"/></g>
+      <g fill="var(--c5)"><circle cx="64" cy="195.1" r="2.6"/><circle cx="229" cy="215.4" r="2.6"/><circle cx="395" cy="161.1" r="2.6"/><circle cx="560" cy="142.5" r="2.6"/></g>
+      <g fill="var(--c6)"><circle cx="64" cy="181.5" r="3.2"/><circle cx="229" cy="128.8" r="3.2"/><circle cx="395" cy="114.3" r="3.2"/><circle cx="560" cy="42.5" r="3.2"/></g>
+
+      <g class="lab">
+        <text x="570" y="46.5" fill="var(--c6)">無筋 4/5/6　18.8%</text>
+        <text x="570" y="146.5" fill="var(--c5)">無筋 3/7　12.0%</text>
+        <text x="570" y="169.5" fill="var(--c4)">無筋 2/8　10.4%</text>
+        <text x="570" y="186.2" fill="var(--c3)">無筋 1/9　9.3%</text>
+        <text x="570" y="276.9" fill="var(--c2)">完全筋　3.2%</text>
+        <text x="570" y="298.4" fill="var(--c1)">字牌　1.7%</text>
+      </g>
+    </svg>
+  </div>
+  <p class="note">分母是立直生效期間實際被切出的該類牌，共 153,373 張。片筋為求可讀性未畫進圖中：它的曲線幾乎與無筋 1/9 重疊（4.7% → 9.5%）。</p>
+</section>
+
+<section id="budget">
+  <div class="shead"><h2>手牌的預算</h2><span class="tag">O3 · L3</span></div>
+  <p class="measure">和了率決定你買得起多貴的牌。這是實測值 —— 立直在第 T 巡宣言之後，一路押到底的人實際和了的比例。
+  <b>k</b> 是這個狀態下實際還會切出幾張無筋（也是實測），因為一手牌通常不只要過一張。</p>
+  <div class="scroll">
+  <table style="min-width:560px">
+    <thead><tr><th>我的手</th><th>1–6巡</th><th>7–9巡</th><th>10–12巡</th><th>13巡+</th><th>k（還要切幾張無筋）</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">テンパイ・好型</td><td class="num" style="color:var(--faint)">—</td><td class="num">37.9%</td><td class="num">24.8%</td><td class="num">22.9%</td><td class="num">1.7 → 1.4</td></tr>
+      <tr><td class="lbl">テンパイ・愚形</td><td class="num">35.8%</td><td class="num">28.6%</td><td class="num">21.2%</td><td class="num">16.3%</td><td class="num">2.0 → 1.3</td></tr>
+      <tr><td class="lbl">1シャンテン</td><td class="num">19.7%</td><td class="num">18.8%</td><td class="num">17.4%</td><td class="num">13.5%</td><td class="num">2.0 → 1.3</td></tr>
+      <tr><td class="lbl">2シャンテン</td><td class="num">11.2%</td><td class="num">9.4%</td><td class="num">5.8%</td><td class="num" style="color:var(--faint)">—</td><td class="num">2.0 → 1.5</td></tr>
+    </tbody>
+    <caption>k 在早巡比較大（立直來得早，你還有很多張要過），愈晚愈小。忘了除以 k 會把允許的風險高估三倍。</caption>
+  </table>
+  </div>
+
+  <h3 style="font-size:18px;margin:34px 0 10px">親立直的修正：只在手爛的時候才重要</h3>
+  <p class="measure">親家榮和多付 1.5 倍，所以對親立直的損益平衡打點 V* 應該更高。但這個懲罰要除以你的和了率 ——
+  聽牌時分母大、幾乎不動；二向聽時和了率只剩 10%，同樣的懲罰被放大四倍。</p>
+  <div class="scroll">
+  <table style="min-width:520px">
+    <thead><tr><th>我的手</th><th>對子立直 V*</th><th>對親立直 V*</th><th>倍率</th><th>樣本</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">テンパイ・好型</td><td class="num">5,517</td><td class="num">5,196</td><td class="num safe">0.94×</td><td class="num" style="color:var(--faint)">694 / 277</td></tr>
+      <tr><td class="lbl">テンパイ・愚形</td><td class="num">5,908</td><td class="num">6,044</td><td class="num">1.02×</td><td class="num" style="color:var(--faint)">905 / 348</td></tr>
+      <tr><td class="lbl">1シャンテン</td><td class="num">5,952</td><td class="num">6,730</td><td class="num">1.13×</td><td class="num" style="color:var(--faint)">4832 / 1849</td></tr>
+      <tr><td class="lbl">2シャンテン</td><td class="num">9,120</td><td class="num">13,012</td><td class="num dang">1.43×</td><td class="num" style="color:var(--faint)">2980 / 1247</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="measure note">反過來，<b>我自己是親</b>的時候 V* 幾乎不動（5468 / 4742 / 5997 / 10458），
+  但親家自己的手值 1.5 倍，所以同一條線更容易跨過。
+  <b>當親要押得更兇，面對親立直要收得更緊 —— 兩者方向相反，不會互相抵銷。</b></p>
+</section>
+
+<section id="calc">
+  <div class="shead"><h2>判斷器</h2><span class="tag">O3 · O4 · N1</span></div>
+  <p class="measure">把上面兩張表接起來：選你的手、巡目、對手和打點，它算出這一張最多可以危險到什麼程度，
+  以及每一種牌需要多少打點才划算。</p>
+
+  <div class="panel">
+    <div class="calc">
+      <div class="fld"><label for="f-hand">我的手</label>
+        <select id="f-hand">
+          <option value="good">テンパイ・好型</option>
+          <option value="bad">テンパイ・愚形</option>
+          <option value="s1" selected>1シャンテン</option>
+          <option value="s2">2シャンテン</option>
+        </select></div>
+      <div class="fld"><label for="f-turn">巡目</label>
+        <select id="f-turn">
+          <option value="0">1–6 巡</option>
+          <option value="1" selected>7–9 巡</option>
+          <option value="2">10–12 巡</option>
+          <option value="3">13 巡以降</option>
+        </select></div>
+      <div class="fld"><label for="f-threat">對手</label>
+        <select id="f-threat">
+          <option value="ko" selected>子立直</option>
+          <option value="oya">親立直</option>
+          <option value="dama">默聽（已確定）</option>
+          <option value="m3">3 副露</option>
+          <option value="m2">2 副露</option>
+          <option value="m1">1 副露</option>
+        </select></div>
+      <div class="fld"><label for="f-val">我的打點</label>
+        <select id="f-val">
+          <option value="1000">1000</option><option value="2000">2000</option>
+          <option value="3900" selected>3900</option><option value="5200">5200</option>
+          <option value="8000">8000</option><option value="12000">12000</option>
+        </select></div>
+    </div>
+
+    <div class="verdict">
+      <div><div class="big" id="o-p">—</div>
+        <div class="cap" style="margin-top:6px">容許放銃率 p*<br>= 和了率 × 打點 ÷ 失点 ÷ k</div></div>
+      <div class="cap" style="flex:1;min-width:220px"><b id="o-name">—</b><span id="o-say">選一組條件</span></div>
+    </div>
+
+    <div class="ladder" id="o-ladder"></div>
+    <p class="note" style="margin-top:12px" id="o-foot"></p>
+  </div>
+
+  <p class="measure note">⚠️ p* 假設「不切這張就等於放棄這副手牌」。<b>如果你手上還有現物，那張現物是免費的</b> ——
+  根本不必動用這個門檻。第一個問題永遠是「我有沒有安全牌」，不是「要不要降」。</p>
+</section>
+
+<section id="oori">
+  <div class="shead"><h2>「降」不是全棄</h2><span class="tag">O1</span></div>
+  <p class="measure lede">八成的真實ベタオリ只退一步向聽。全棄（退三步以上）只佔 2%，而且沒有比退一步更好。</p>
+  <div class="scroll">
+  <table style="min-width:480px">
+    <thead><tr><th>退了幾步向聽</th><th>n</th><th>佔ベタオリ</th><th>放銃率</th><th>平均收支</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">退 1 步</td><td class="num">3,243</td><td class="num">81.4%</td><td class="num">3.05%</td><td class="num">−1,679</td></tr>
+      <tr><td class="lbl">退 2 步</td><td class="num">657</td><td class="num">16.5%</td><td class="num">2.13%</td><td class="num">−1,384</td></tr>
+      <tr><td class="lbl">退 3 步以上</td><td class="num">84</td><td class="num">2.1%</td><td class="num">1.19%</td><td class="num">−1,906</td></tr>
+    </tbody>
+    <caption>多拆一步大約只換到 1 個百分點的放銃率，代價卻是完全失去和了與聽牌料。</caption>
+  </table>
+  </div>
+  <p class="measure">而且多數時候根本不必拆。在「這一巡不切無筋」的人裡，
+  聽牌有 <b class="mono">68.5%</b>、一向聽有 <b class="mono">63.2%</b> 完全沒有損失手牌 ——
+  他們手上剛好有安全牌，風險是零、手牌全保。那是最好的結果，不是降。</p>
+</section>
+
+<section id="reads">
+  <div class="shead"><h2>哪些讀牌訊號是真的</h2><span class="tag">A · B · C · D · M4 · N4</span></div>
+  <p class="measure">倍率是 <b>SMR</b>：實際命中 ÷ 同號牌平均命中，所以「么九本來就少被聽」已經除掉了。
+  <b class="mono">1.00×</b> = 跟同號牌一樣危險。CI 為重抽立直手的 cluster bootstrap。</p>
+
+  <h3 style="font-size:17px;margin:26px 0 10px">有效的訊號</h3>
+  <div class="scroll">
+  <table style="min-width:620px">
+    <thead><tr><th>訊號</th><th>候補牌數</th><th>被聽率</th><th>倍率</th><th>判定</th><th>怎麼用</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">字牌 3 枚見</td><td class="num">9,326</td><td class="num">0.01%</td><td class="num safe">0.01×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">等同現物</td></tr>
+      <tr><td class="lbl">字牌 2 枚見</td><td class="num">13,311</td><td class="num">0.29%</td><td class="num safe">0.15×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">比筋安全一個量級</td></tr>
+      <tr><td class="lbl">ノーチャンス（壁 0 枚）</td><td class="num">1,436</td><td class="num">1.53%</td><td class="num safe">0.24×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">只看無筋牌也一樣（0.23×）</td></tr>
+      <tr><td class="lbl">中筋（両筋 4/5/6）</td><td class="num">5,039</td><td class="num">3.04%</td><td class="num safe">0.31×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">最強的筋</td></tr>
+      <tr><td class="lbl">殘 0 枚（四枚全見）</td><td class="num">2,312</td><td class="num">2.68%</td><td class="num safe">0.39×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">不可能單騎、雙碰</td></tr>
+      <tr><td class="lbl">早外（同色外側，距離 1–6）</td><td class="num">11,412</td><td class="num">2.0%</td><td class="num safe">0.39×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">距離 1、2 就有效，不只是筋</td></tr>
+      <tr><td class="lbl">端牌的筋（1/2/3/7/8/9）</td><td class="num">22,728</td><td class="num">3.35%</td><td class="num safe">0.47×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">一張就擋住全部</td></tr>
+      <tr><td class="lbl">ワンチャンス（壁 1 枚）</td><td class="num">8,902</td><td class="num">4.15%</td><td class="num safe">0.60×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">效果比想像中大</td></tr>
+      <tr><td class="lbl">片筋（4/5/6 只通一邊）</td><td class="num">36,301</td><td class="num">7.39%</td><td class="num">0.76×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">但終盤 9.5%，跟無筋沒兩樣</td></tr>
+      <tr><td class="lbl">間四間（兩端都切）</td><td class="num">4,029</td><td class="num">7.37%</td><td class="num">0.76×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">只看無筋中張仍成立</td></tr>
+      <tr><td class="lbl">最後 3 張手切有 3 張在該色</td><td class="num">3,503</td><td class="num">5.40%</td><td class="num">0.66×</td><td><span class="pill y">安全</span></td><td style="white-space:normal">三張各自獨立貢獻，會疊加</td></tr>
+      <tr><td class="lbl">寶牌本身</td><td class="num">9,495</td><td class="num">9.93%</td><td class="num dang">1.25×</td><td><span class="pill n">危險</span></td><td style="white-space:normal">±1 只有 1.07×，±2 就沒了</td></tr>
+      <tr><td class="lbl">生牌字牌（0 枚見）</td><td class="num">14,220</td><td class="num">4.32%</td><td class="num dang">2.22×</td><td><span class="pill n">危險</span></td><td style="white-space:normal">絕對值仍低，但相對高兩倍</td></tr>
+      <tr><td class="lbl">早巡切中張（第 1 巡）</td><td class="num">277</td><td class="num">47.7%<span style="color:var(--muted)"> 好型</span></td><td class="num dang">−15pp</td><td><span class="pill n">愚形</span></td><td style="white-space:normal">第 4 巡以後訊號就消失</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="font-size:17px;margin:34px 0 10px">沒有效的訊號</h3>
+  <div class="scroll">
+  <table style="min-width:560px">
+    <thead><tr><th>說法</th><th>實測</th><th>結論</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">またぎスジ（中後巡手切 N，±1 ±2 危險）</td><td class="num">1.02× – 1.06×</td><td style="white-space:normal"><span class="pill z">無差異</span> 摸切對照組給出同樣的數字，所以連「手切才算」都不成立</td></tr>
+      <tr><td class="lbl">裏スジ（早巡捨牌 ±2）</td><td class="num">0.98× / 1.01×</td><td style="white-space:normal"><span class="pill z">無差異</span> 真正危險的是 ±4（1.33–1.40×），那是另一回事</td></tr>
+      <tr><td class="lbl">斷么讀（對方多切中張 → 么九安全）</td><td class="num">0.99× – 1.02×</td><td style="white-space:normal"><span class="pill z">無差異</span> 四個分層完全一樣，沒有任何訊號</td></tr>
+      <tr><td class="lbl">5 切立直是愚形</td><td class="num">61.6% vs 62.6%</td><td style="white-space:normal"><span class="pill z">無差異</span> 手切摸切都分過了，還是沒有</td></tr>
+      <tr><td class="lbl">副露牌型可以讀染手</td><td class="num">33.6% vs 29%</td><td style="white-space:normal"><span class="pill z">幾乎沒有</span> 見下節 —— 訊號全在捨牌</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="sente">
+  <div class="shead"><h2>染手：看捨牌，不要看副露</h2><span class="tag">N4 · C1</span></div>
+  <p class="measure lede">「兩個以上含數牌的副露、且集中在同一門」這件事本身幾乎沒有資訊：
+  待牌落在該門只有 33.6%，隨機基準是 29%。真正的訊號是<b>他有沒有把那一門丟出來</b>。</p>
+  <div class="scroll">
+  <table style="min-width:560px">
+    <thead><tr><th>染疑家</th><th>手數</th><th>該門佔待牌</th><th>字牌</th><th>該門 + 字牌</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">一張該門都沒打</td><td class="num">276</td><td class="num d4 dang">61.2%</td><td class="num">12.9%</td><td class="num dang">74.1%</td></tr>
+      <tr><td class="lbl">打了 1–2 張</td><td class="num">668</td><td class="num d2">29.6%</td><td class="num">15.0%</td><td class="num">44.6%</td></tr>
+      <tr><td class="lbl">打了 3 張以上</td><td class="num">204</td><td class="num d0 safe">10.6%</td><td class="num">10.6%</td><td class="num">21.2%</td></tr>
+      <tr><td class="lbl">三個數牌副露全同門</td><td class="num">69</td><td class="num d4 dang">62.6%</td><td class="num">19.2%</td><td class="num dang">81.8%</td></tr>
+    </tbody>
+    <caption>隨機基準：該門約 29%、字牌約 10%。門前立直手（C 組）得到完全一樣的結論 —— 有價值的是捨牌，不是牌型。</caption>
+  </table>
+  </div>
+  <p class="measure note"><b>為什麼不能用放銃率來測染手？</b>因為防守者早就在避開那一門，
+  真的被丟出去的該門牌是<b>預先篩選過的安全牌</b>，算出來的放銃率會跟其他兩門一樣平。
+  必須改測「他實際在聽什麼」（從牌譜還原待牌），才看得到真實的分布。</p>
+  <p class="measure note"><b>役滿不用特別防。</b>全 corpus 17,890 局裡役滿只出現 14 次，其中 4 次是榮和 ——
+  平均每 424 場半莊才會放銃一次役滿。為它調整常規打法在期望值上沒有意義。
+  「牌面看起來像役滿」的副露（2+ 三元牌刻子 / 3+ 風牌刻子 / 全字牌副露）出現得多得多，
+  但它的平均打點只有 7,093 —— 絕大多數最後是役牌＋寶牌的大手。</p>
+  <p class="measure note"><b>副露寶牌改變的是打點，不是命中率。</b>
+  副露內 3 枚以上寶牌的無筋放銃率是 1.90%（跟 0 枚的 1.74% 差不多），
+  但平均打點從 3,654 跳到 10,292 —— 期望失点從 64 點變成 196 點，三倍。看到就把預算除以三。</p>
+</section>
+
+<section id="dama">
+  <div class="shead"><h2>默聽：什麼時候值得防</h2><span class="tag">M1 · M4 · M5</span></div>
+  <p class="measure">默聽的難處在於三件事很容易混在一起：<b>它有多常在</b>（先驗）、
+  <b>在的話有多危險</b>（條件機率）、<b>你看得到什麼</b>（訊號）。能拿來行動的只有後兩者的乘積。</p>
+  <div class="scroll">
+  <table style="min-width:520px">
+    <thead><tr><th>他的狀態</th><th>1–6巡</th><th>7–9巡</th><th>10–12巡</th><th>13巡+</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl" style="color:var(--muted)">他其實已經聽牌的機率</td><td class="num" colspan="4" style="text-align:left;color:var(--faint);white-space:normal">↓ 連續摸切 k 巡（門前、未立直）</td></tr>
+      <tr><td class="lbl">剛手切過</td><td class="num">0.2%</td><td class="num">2.3%</td><td class="num">4.5%</td><td class="num">6.5%</td></tr>
+      <tr><td class="lbl">連續摸切 2 巡</td><td class="num">0.4%</td><td class="num">2.6%</td><td class="num">7.2%</td><td class="num d2">17.0%</td></tr>
+      <tr><td class="lbl">連續摸切 4 巡以上</td><td class="num">0.0%</td><td class="num">1.6%</td><td class="num">6.7%</td><td class="num d3 dang">21.7%</td></tr>
+      <tr><td class="lbl" style="color:var(--muted)">→ 對他切一張無筋的實際放銃率</td><td class="num" colspan="4" style="text-align:left;color:var(--faint);white-space:normal">訊號 × 該巡的條件放銃率</td></tr>
+      <tr><td class="lbl">剛手切過</td><td class="num d0">0.01%</td><td class="num d0">0.09%</td><td class="num d0">0.25%</td><td class="num d0">0.42%</td></tr>
+      <tr><td class="lbl">連續摸切 2 巡</td><td class="num d0">0.01%</td><td class="num d0">0.10%</td><td class="num d0">0.40%</td><td class="num d1">1.10%</td></tr>
+      <tr><td class="lbl">連續摸切 4 巡以上</td><td class="num d0">0.00%</td><td class="num d0">0.06%</td><td class="num d0">0.38%</td><td class="num d1">1.40%</td></tr>
+    </tbody>
+    <caption>條件放銃率必須取同一巡（2.99% 早 → 6.44% 晚）；合併會把終盤低估三分之一。</caption>
+  </table>
+  </div>
+  <p class="measure"><b>結論：默聽幾乎不必特別防。</b>最壞的一格（終盤、連續摸切四巡以上）也只有 1.40%，
+  比「對立直切一張完全筋」的 3.0% 還安全。真正要防的時機只有一個 ——
+  <b>13 巡以降、對方連續摸切三巡以上</b>，那時他聽牌率超過 20%。</p>
+</section>
+
+<section id="game">
+  <div class="shead"><h2>局況：轉折在南3，不是南場</h2><span class="tag">F</span></div>
+  <p class="measure">立直率（每個人的每一局）。<b>南場整體沒有轉折 —— 轉折在南3，而且只發生在領先者身上。</b>
+  三位、四位在南3還在打普通麻將，到南4才切換成計算模式。</p>
+  <div class="scroll">
+  <table style="min-width:520px">
+    <thead><tr><th>局</th><th>1位</th><th>2位</th><th>3位</th><th>4位</th><th>全體</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">東1</td><td class="num d2">24.6%</td><td class="num d1">20.8%</td><td class="num d1">18.7%</td><td class="num d1">18.9%</td><td class="num">20.8%</td></tr>
+      <tr><td class="lbl">東2</td><td class="num d1">17.9%</td><td class="num d1">20.9%</td><td class="num d1">20.0%</td><td class="num d2">22.2%</td><td class="num">20.2%</td></tr>
+      <tr><td class="lbl">東3</td><td class="num d1">17.0%</td><td class="num d1">19.5%</td><td class="num d1">19.8%</td><td class="num d2">22.9%</td><td class="num">19.8%</td></tr>
+      <tr><td class="lbl">東4</td><td class="num d1">16.7%</td><td class="num d1">19.0%</td><td class="num d1">18.7%</td><td class="num d2">21.7%</td><td class="num">19.0%</td></tr>
+      <tr><td class="lbl">南1</td><td class="num d0">14.1%</td><td class="num d1">16.6%</td><td class="num d1">19.9%</td><td class="num d2">23.7%</td><td class="num">18.6%</td></tr>
+      <tr><td class="lbl">南2</td><td class="num d0">11.5%</td><td class="num d1">17.0%</td><td class="num d1">18.3%</td><td class="num d2">23.9%</td><td class="num">17.7%</td></tr>
+      <tr><td class="lbl">南3</td><td class="num d0 safe">7.1%</td><td class="num d0">14.9%</td><td class="num d1">18.9%</td><td class="num d2">24.0%</td><td class="num">16.2%</td></tr>
+      <tr><td class="lbl">南4以降</td><td class="num d0 safe">3.8%</td><td class="num d0">13.2%</td><td class="num d0">11.7%</td><td class="num d2">21.7%</td><td class="num">12.6%</td></tr>
+    </tbody>
+    <caption>東1 四家都是 25000 點，那裡的「名次」只是座次 tie-break，不帶資訊。CI 為重抽對局的 cluster bootstrap。</caption>
+  </table>
+  </div>
+  <p class="measure">逐段比較（每一階段對前一階段）把轉折點釘死：
+  1位在<b>南1-2 掉 4.3pp、南3 再掉 5.8pp、南4 再掉 3.3pp</b>，三段都顯著 —— 領先者是一路收的。
+  3位只有一個顯著格，在<b>南4（−7.2pp）</b>。4位從頭到尾沒有任何一段顯著 —— 最後一名從東2 就在全力進攻了。</p>
+  <p class="measure note">オーラス的親不連莊就沒有下一局，所以親、子在同一個名次下面對的是完全不同的問題：
+  南4 四位的立直率，親 <b class="mono">27.2%</b> vs 子 <b class="mono">20.2%</b>。
+  1位是唯一沒差的（3.6% vs 3.8%）—— 領先者無論親子都只想結束比賽。</p>
+</section>
+
+<section id="riichi">
+  <div class="shead"><h2>何時該立直</h2><span class="tag">Q</span></div>
+  <p class="measure lede">決策節點 = <b>第一次門前聽牌、尚未宣言</b>的那個瞬間，共 18,643 次。
+  不是宣言的瞬間 —— 那樣會把「ダマ 了四巡才立」算成「晚立直」，晚立直就會純粹因為晚而顯得爛。</p>
+
+  <h3 style="font-size:18px;margin:30px 0 10px">先看鳳凰卓的人實際怎麼選</h3>
+  <div class="scroll">
+  <table style="min-width:460px">
+    <thead><tr><th>聽牌巡目</th><th>好型</th><th>愚形</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">1–6巡</td><td class="num d4">91.3%</td><td class="num d2">74.3%</td></tr>
+      <tr><td class="lbl">7–9巡</td><td class="num d4">86.0%</td><td class="num d2">66.9%</td></tr>
+      <tr><td class="lbl">10–12巡</td><td class="num d3">82.5%</td><td class="num d1">60.4%</td></tr>
+      <tr><td class="lbl">13巡以降</td><td class="num d2">71.2%</td><td class="num d0">44.0%</td></tr>
+    </tbody>
+    <caption>格內是立直率。全體 70.6%（n=18,643）。振聽是唯一一個大家真的改變決定的條件：71% → 37%。連「有確定役」也只掉到 55%。</caption>
+  </table>
+  </div>
+
+  <h3 style="font-size:18px;margin:34px 0 10px">立直 vs ダマ：每一格立直都賺</h3>
+  <p class="measure">同一巡、同一形、非振聽的節點下，立直組減ダマ組。
+  <b>八格裡有七格的收支差顯著為正</b>，唯一不顯著的是好型 13 巡以降（仍然 +767）。</p>
+  <div class="scroll">
+  <table style="min-width:600px">
+    <thead><tr><th>形 · 巡目</th><th>和了率差</th><th>放銃率差</th><th>和了打點差</th><th>平均收支差</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">好型 1–6巡</td><td class="num">−1.4pp</td><td class="num">+1.6pp</td><td class="num">+1,799</td><td class="num d0 safe">+1,913</td></tr>
+      <tr><td class="lbl">好型 7–9巡</td><td class="num dang">−9.2pp</td><td class="num">+3.0pp</td><td class="num">+2,063</td><td class="num d0 safe">+1,216</td></tr>
+      <tr><td class="lbl">好型 10–12巡</td><td class="num">−5.1pp</td><td class="num">+4.3pp</td><td class="num">+1,925</td><td class="num d0 safe">+1,058</td></tr>
+      <tr><td class="lbl">好型 13巡+</td><td class="num">−1.4pp</td><td class="num">+3.8pp</td><td class="num">+2,299</td><td class="num" style="color:var(--muted)">+767</td></tr>
+      <tr><td class="lbl">愚形 1–6巡</td><td class="num">+7.2pp</td><td class="num">+3.7pp</td><td class="num">+2,190</td><td class="num d0 safe">+2,236</td></tr>
+      <tr><td class="lbl">愚形 7–9巡</td><td class="num">+4.6pp</td><td class="num">+4.0pp</td><td class="num">+2,118</td><td class="num d0 safe">+1,793</td></tr>
+      <tr><td class="lbl">愚形 10–12巡</td><td class="num">+1.4pp</td><td class="num">+5.6pp</td><td class="num">+1,830</td><td class="num d0 safe">+1,066</td></tr>
+      <tr><td class="lbl">愚形 13巡+</td><td class="num">+3.6pp</td><td class="num dang">+8.1pp</td><td class="num">+2,931</td><td class="num d0 safe">+882</td></tr>
+    </tbody>
+    <caption>綠底 = 與 0 的差 95% cluster bootstrap CI 不含 0。和了率與放銃率欄位的顯著性見 riichi_choice_tables.md。</caption>
+  </table>
+  </div>
+  <p class="measure note"><b>機制不是和了率，是打點。</b>立直的和了打點是 7,277 – 8,851，ダマ 只有 5,208 – 6,389 ——
+  一貫多出 1,800 – 2,900 點。好型時立直甚至<b>降低</b>和了率（7–9巡 −9.2pp），因為三家會降；
+  但那換來的打點與對手棄權仍然把收支拉正。</p>
+  <p class="measure note"><b>成本是放銃率</b>，而且愈晚愈貴：愚形 13 巡以降 +8.1pp，是全表最大的一格。
+  這正是前面幾節在算的東西 —— 立直的代價由對手的價目表決定。</p>
+
+  <h3 style="font-size:18px;margin:34px 0 10px">場況：幾乎沒有一個是「不要立」的理由</h3>
+  <div class="scroll">
+  <table style="min-width:560px">
+    <thead><tr><th>場況</th><th>實際立直率</th><th>和了率差</th><th>放銃率差</th><th>平均收支差</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">先制（沒人立直）</td><td class="num">73.4%</td><td class="num">+8.0pp</td><td class="num">+2.7pp</td><td class="num d0 safe">+2,085</td></tr>
+      <tr><td class="lbl">追立直（已有人立直）</td><td class="num">61.7%</td><td class="num">+10.2pp</td><td class="num dang">+7.8pp</td><td class="num d0 safe">+1,495</td></tr>
+      <tr><td class="lbl" style="padding-left:26px">└ 追・好型</td><td class="num">82.5%</td><td class="num">+0.5pp</td><td class="num">+7.6pp</td><td class="num d0 safe">+962</td></tr>
+      <tr><td class="lbl" style="padding-left:26px">└ 追・愚形</td><td class="num">49.8%</td><td class="num">+6.9pp</td><td class="num dang">+9.4pp</td><td class="num d0 safe">+951</td></tr>
+      <tr><td class="lbl">有 1 家副露</td><td class="num">69.1%</td><td class="num">+9.0pp</td><td class="num">+3.3pp</td><td class="num d0 safe">+1,948</td></tr>
+      <tr><td class="lbl">有 2 家以上副露</td><td class="num">65.3%</td><td class="num">+12.0pp</td><td class="num">+4.0pp</td><td class="num d0 safe">+2,074</td></tr>
+      <tr><td class="lbl">我是親</td><td class="num">76.2%</td><td class="num">+5.3pp</td><td class="num">+2.8pp</td><td class="num d0 safe">+1,825</td></tr>
+      <tr><td class="lbl">我是子</td><td class="num">69.1%</td><td class="num">+11.5pp</td><td class="num">+3.3pp</td><td class="num d0 safe">+2,061</td></tr>
+      <tr><td class="lbl">オーラス（南4以降）</td><td class="num">51.5%</td><td class="num">+3.6pp</td><td class="num">+5.6pp</td><td class="num d0 safe">+1,990</td></tr>
+      <tr><td class="lbl">寶牌 2 枚以上・好型</td><td class="num" style="color:var(--faint)">—</td><td class="num">−4.1pp</td><td class="num dang">+6.5pp</td><td class="num d0 safe">+1,443</td></tr>
+    </tbody>
+    <caption>每一列的收支差都顯著為正。「別人立了就別追」「場上兩家副露就別立」「オーラス要收」在這批資料裡都不成立。</caption>
+  </table>
+  </div>
+
+  <h3 style="font-size:18px;margin:34px 0 10px">ダマ 到底靠什麼和了</h3>
+  <p class="measure">2,058 次ダマ和了申告的役（去掉寶牌）。這張表的用途是<b>校準我自己的旗標</b>：
+  我用來判斷「有沒有確定役」的規則只認得斷幺／七對／役牌暗刻，
+  而ダマ和了裡有 <b class="mono">39.3%</b> 是平和 —— 它看不見。</p>
+  <div class="scroll">
+  <table style="min-width:420px">
+    <thead><tr><th>役</th><th>次數</th><th>佔ダマ和了</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">平和</td><td class="num">809</td><td class="num">39.3%</td></tr>
+      <tr><td class="lbl">断幺九</td><td class="num">685</td><td class="num">33.3%</td></tr>
+      <tr><td class="lbl">門前清自摸和</td><td class="num">651</td><td class="num">31.6%</td></tr>
+      <tr><td class="lbl">一盃口</td><td class="num">277</td><td class="num">13.5%</td></tr>
+      <tr><td class="lbl">七対子</td><td class="num">206</td><td class="num">10.0%</td></tr>
+      <tr><td class="lbl">三色同順</td><td class="num">144</td><td class="num">7.0%</td></tr>
+      <tr><td class="lbl">役牌（白發中合計）</td><td class="num">168</td><td class="num">8.2%</td></tr>
+    </tbody>
+    <caption>所以「沒有確定役」那一列必須當成上界看：真正完全無役的ダマ比表面上少得多。這是把自己的定義拿去對牌譜校準，而不是假設它對。</caption>
+  </table>
+  </div>
+
+  <h3 style="font-size:18px;margin:34px 0 10px">牌譜主人的個人傾向（不是你的）</h3>
+  <div class="scroll">
+  <table style="min-width:480px">
+    <thead><tr><th>條件</th><th>樣本玩家</th><th>其他三家</th><th>差</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">全體</td><td class="num">69.7%</td><td class="num">70.9%</td><td class="num" style="color:var(--muted)">−1.2pp</td></tr>
+      <tr><td class="lbl">好型</td><td class="num">85.1%</td><td class="num">83.7%</td><td class="num" style="color:var(--muted)">+1.4pp</td></tr>
+      <tr><td class="lbl">愚形</td><td class="num">58.8%</td><td class="num">62.5%</td><td class="num dang">−3.7pp</td></tr>
+      <tr><td class="lbl">追立直</td><td class="num">57.6%</td><td class="num">61.7%</td><td class="num dang">−4.1pp</td></tr>
+      <tr><td class="lbl">振聽</td><td class="num">23.9%</td><td class="num">42.1%</td><td class="num" style="color:var(--muted)">−18.2pp　<span style="font-size:11px">n=67，太薄</span></td></tr>
+    </tbody>
+    <caption>這是牌譜主人 樣本玩家 與同桌三家的比較 —— 一位第三者的習慣，不是讀這頁的人的。愚形那一格的 CI 完全不重疊（[56.9, 60.6] vs [61.4, 63.6]），追立直幾乎不重疊，而這兩格正是上表顯示立直仍然賺 +951 ~ +1,495 的地方。</caption>
+  </table>
+  </div>
+
+  <p class="measure note">⚠️ <b>選擇偏誤的方向是已知的，而且雙重偏向ダマ</b>：
+  有役、打點高的手才會選ダマ；場面危險時也才會選ダマ。
+  節點當下看得到的東西（巡目、形、寶牌、振聽、有沒有役、誰在動）都已分層，
+  但殘餘偏誤仍讓ダマ好看 —— 也就是說，<b>立直的真實優勢只會比表上更大，不會更小</b>。</p>
+</section>
+
+<section id="traps">
+  <div class="shead"><h2>四個算錯過的地方</h2><span class="tag">方法</span></div>
+  <p class="measure">這些不是註腳，是實際發生過、而且都先算出了漂亮的錯誤結論的陷阱。
+  之後任何一輪新統計都要先過這四關。</p>
+
+  <div class="traps">
+    <div class="trap">
+      <h3>「沒切無筋」不等於降</h3>
+      <p>手牌好的人常常<b>不必切無筋就能繼續押</b> —— 摸到的牌剛好安全，手不用拆、風險是零。那不是降，那是最好的結果。
+      把它算成降，會得到「好型聽牌該降」這種荒謬結論：那一組的和了率 <b class="mono">46.4%</b>，比押牌組還高。</p>
+      <p>用「最後一次切牌時向聽有沒有變差」分開之後，真正的ベタオリ組在每一個手牌類別的和了率都是 <b class="mono">0.0%</b> ——
+      那才是這個旗標算對的證明。</p>
+    </div>
+    <div class="trap">
+      <h3>生存者偏誤：不能用最後幾張牌分類打法</h3>
+      <p>放銃會讓一局<b>立刻結束</b>，所以只要放銃，最後一張必然是危險牌，會被自動歸進「全押」。
+      這樣算出來全押放銃率 25%、中途降 3%，看起來中途降完勝 —— 純粹是統計假象。</p>
+      <p>正確做法是<b>向前的視窗</b>：取切牌 4 張以上的場面，以第 3 張為決策點（此時所有人都還活著），
+      用第 3 張之後的行為分類，也用同一段時間衡量結果。</p>
+    </div>
+    <div class="trap">
+      <h3>名次混淆：押牌看起來會讓順位變差</h3>
+      <p>不固定名次直接比較押牌者與降牌者的終局順位，會看到一個很大的「降牌獲勝」效果 ——
+      因為<b>最後一名既押得多、也本來就會拿最後一名</b>。固定名次之後效果就消失了。</p>
+      <p>任何拿終局順位當結果變數的比較，都必須先分層。</p>
+    </div>
+    <div class="trap">
+      <h3>切牌選擇偏誤：不能用放銃率測染手</h3>
+      <p>防守者早就在避開染疑的那一門，真的被切出去的該門牌是<b>預先篩選過的安全牌</b>，
+      算出來的放銃率會跟其他兩門一樣平。必須改測「他實際在聽什麼」。</p>
+      <p>同一類問題還有一個變體：<b>槓鈴策略</b>（只走全押／全降兩個極端）。看起來成立，
+      但用向前視窗重算之後，「途中降」從來沒有顯著比續押差，反而是<b>「全程降」在一向聽與二向聽顯著最爛</b>
+      （−1313 / −1371）。麻將每一巡都會給你新資訊，放棄調整去走極端是浪費。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h3>這份資料能說什麼、不能說什麼</h3>
+  <p class="measure"><b>這 1,696 場是另一位玩家（樣本玩家）的牌譜，不是讀這頁的人的。</b>
+  所以任何「他 vs 同桌三家」的比較都是在描述一位第三者的習慣，對你沒有直接建議；
+  要看自己的傾向，得把自己的牌譜丟進<b>牌譜檢討台</b>。</p>
+  <p class="measure">83.5% 的牌譜（1,416 場）來自<b>鳳凰卓</b>，座上是七段 51% / 八段 28% / 九段 18%，桌均 R 2183。
+  所以這些表描述的是<b>鳳凰級對手</b>的行為。<b>如果你打的是更低的段位，對手會比這裡的模型更會亂押、更不會降</b> ——
+  價目表（對手聽牌時哪張牌危險）幾乎不受影響，因為那取決於牌理；
+  但「立直能讓對手降多少」這一類的收益會縮水，而副露的威脅則會被低估。
+  語料裡最弱的一層（rule <code>0029</code>，177 場，四〜六段，R 1991）是比較貼近一般場的樣本。</p>
+  <p class="measure">但絕大多數表格是<b>描述性</b>的（那些人做了什麼），不是規範性的（應該做什麼）。
+  少數規範性的結論（V*、押 vs 降的收支差、判斷器）建立在押牌組與降牌組的比較上，
+  而這帶著<b>已知方向的選擇偏誤</b>：手好的人才押。所以它們是界，不是最佳解 ——
+  <b>V* 是上界</b>（只算和了與放銃，不含流局聽牌料與阻止親連莊），
+  <b>實測收支差是下界</b>（含那些，但帶選擇偏誤）。兩個都報，不要只引一個。</p>
+
+  <h3 style="margin-top:26px">來源</h3>
+  <ul>
+    <li><code>mjlog_pf4-20_n24/</code> — 1,696 份天鳳牌譜（gzip 壓縮的 XML）</li>
+    <li><code>riichi_events.csv</code> 13,166 立直 · <code>hand_events.csv</code> 71,560 人×局 · <code>tile_events.csv</code> 153,373 張</li>
+    <li><code>damaten_events.csv</code> 856,934 次切牌 · <code>open_events.csv</code> 449,671 對配 · <code>pushfold_events.csv</code> 34,330 筆</li>
+    <li>對應表格：<code>line_tables.md</code>（L）<code>oori_tables.md</code>（O）<code>guide_tables.md</code>（P）<code>damaten_tables.md</code>（M）<code>open_tables.md</code>（N）<code>shoubu_tables.md</code>（F）<code>value_tables.md</code>（H）</li>
+  </ul>
+  <p style="color:var(--faint);font-size:12px">所有信賴區間為重抽<b>對局</b>（或立直手）的 cluster bootstrap，B = 1000–2000 —— 一手牌會貢獻二十幾張相關的候補牌，當成獨立樣本會嚴重高估顯著性。</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  // 和了率 W 與 k（該狀態下實際還會切出的無筋張數），實測自 O3
+  var HAND = {
+    good:{nm:"テンパイ・好型", w:[null,0.379,0.248,0.229], k:[null,1.67,1.49,1.39]},
+    bad: {nm:"テンパイ・愚形", w:[0.358,0.286,0.212,0.163], k:[2.04,1.73,1.57,1.32]},
+    s1:  {nm:"1シャンテン",   w:[0.197,0.188,0.174,0.135], k:[2.00,1.76,1.53,1.33]},
+    s2:  {nm:"2シャンテン",   w:[0.112,0.094,0.058,null],  k:[1.97,1.64,1.45,null]}
+  };
+  // 失点 L 與相對危險度倍率（無筋放銃率 ÷ 立直的 9.13%）
+  var THREAT = {
+    ko:  {nm:"子立直",   L:6650, m:1.00},
+    oya: {nm:"親立直",   L:7900, m:1.00},
+    dama:{nm:"默聽",     L:5332, m:0.56},
+    m3:  {nm:"3 副露",   L:4670, m:0.41},
+    m2:  {nm:"2 副露",   L:4033, m:0.31},
+    m1:  {nm:"1 副露",   L:3868, m:0.15}
+  };
+  // 對立直的實測放銃率（O2），依巡目
+  var LADDER = [
+    {nm:"現物",        r:[0,0,0,0]},
+    {nm:"字牌",        r:[1.55,1.66,1.20,1.73]},
+    {nm:"完全筋",      r:[3.11,2.50,2.98,3.18]},
+    {nm:"片筋",        r:[4.67,7.35,9.24,9.50]},
+    {nm:"無筋 1/9",    r:[5.01,5.80,6.49,9.31]},
+    {nm:"無筋 2/8",    r:[5.71,8.13,7.88,10.44]},
+    {nm:"無筋 3/7",    r:[8.44,7.07,10.74,11.99]},
+    {nm:"無筋 4/5/6",  r:[9.36,12.92,13.90,18.75]}
+  ];
+  var TURN = ["1–6 巡","7–9 巡","10–12 巡","13 巡以降"];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = [$("f-hand"),$("f-turn"),$("f-threat"),$("f-val")];
+
+  function render(){
+    var h = HAND[$("f-hand").value], t = +$("f-turn").value,
+        th = THREAT[$("f-threat").value], val = +$("f-val").value;
+    var W = h.w[t], k = h.k[t];
+    var ladder = $("o-ladder"); ladder.innerHTML = "";
+
+    if(W === null){
+      $("o-p").textContent = "—";
+      $("o-name").textContent = "資料不足";
+      $("o-say").textContent = h.nm + "在" + TURN[t] + "的樣本太少（這個組合在牌譜裡幾乎不出現），沒有可靠的和了率可用。";
+      $("o-foot").textContent = "";
+      return;
+    }
+
+    var pStar = W * val / (th.L * k);          // 容許放銃率
+    $("o-p").textContent = (pStar*100).toFixed(1) + "%";
+
+    // 依該巡的實測危險度排序，找出仍在預算內、最危險的那一類
+    var rows = LADDER.map(function(c){
+      var rate = c.r[t] * th.m;                       // 這個對手的實際危險度
+      var need = rate/100 * k * th.L / W;             // 切這一張所需的最低打點
+      return {nm:c.nm, rate:rate, need:need, ok:(rate/100) <= pStar};
+    }).sort(function(a,b){ return a.rate - b.rate; });
+
+    var best = null;
+    rows.forEach(function(r){ if(r.ok) best = r; });
+
+    $("o-name").textContent = best ? ("可以切到 " + best.nm) : "只能切現物";
+    var top = rows[rows.length-1];
+    $("o-say").textContent = best && best.nm === top.nm
+      ? (h.nm + " " + val + " 點對" + th.nm + "，" + TURN[t] + "已經到了全押線 —— 每一種牌都在預算內。")
+      : (h.nm + " " + val + " 點對" + th.nm + "，" + TURN[t] + "。再危險一級就超出預算。");
+
+    rows.forEach(function(r){
+      var d = document.createElement("div");
+      d.className = "rung " + (r.ok ? "ok" : "no");
+      var need = r.rate === 0 ? "免費" : (Math.round(r.need/100)*100).toLocaleString() + " 點";
+      d.innerHTML = '<span class="nm"><span class="mark">' + (r.ok ? "✓" : "·") + '</span> '
+        + r.nm + '</span><span class="pc">' + r.rate.toFixed(2) + '%</span>'
+        + '<span class="rq">需 ' + need + '</span>';
+      ladder.appendChild(d);
+    });
+
+    $("o-foot").textContent = "「需 N 點」= 這一張牌在" + TURN[t] + "的放銃率 × k(" + k.toFixed(2)
+      + ") × 平均失点(" + th.L.toLocaleString() + ") ÷ 和了率(" + (W*100).toFixed(1)
+      + "%)。副露與默聽的危險度由對立直的實測值乘上該威脅的相對倍率（"
+      + th.m.toFixed(2) + "×）得出。";
+  }
+
+  els.forEach(function(e){ e.addEventListener("change", render); });
+  render();
+})();
+</script>
