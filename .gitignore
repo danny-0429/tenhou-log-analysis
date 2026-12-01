@@ -1,0 +1,5 @@
+mjlog_pf4-20_n24/
+my_logs/
+*.mjlog
+*.csv
+__pycache__/
